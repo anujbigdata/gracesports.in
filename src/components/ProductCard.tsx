@@ -1,181 +1,111 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { Product } from '../types';
-import { createProductWhatsAppUrl } from '../utils/whatsapp';
-import {
-  MessageCircle,
-  Eye,
-  Plus,
-  Check
-} from 'lucide-react';
+import { Check, Eye, MessageCircle, Plus } from 'lucide-react';
+import { formatINR, productPriceLabel } from '../lib/format';
+import { createProductWhatsAppUrl } from '../lib/site';
+import type { Product } from '../types';
 
 interface ProductCardProps {
   product: Product;
   onSelect: (product: Product) => void;
   onAddToInquiry: (product: Product) => void;
   isInInquiry?: boolean;
-  index?: number;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({
+export function ProductCard({
   product,
   onSelect,
   onAddToInquiry,
   isInInquiry = false,
-  index = 0,
-}) => {
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const whatsappUrl = createProductWhatsAppUrl(product);
-
+}: ProductCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-40px' }}
-      transition={{
-        duration: 0.45,
-        delay: (index % 4) * 0.08,
-        ease: [0.21, 0.47, 0.32, 0.98],
-      }}
-      className="group relative flex flex-col h-full rounded-2xl bg-gradient-to-b from-white/[0.05] via-white/[0.02] to-transparent border border-white/[0.08] hover:border-red-500/50 backdrop-blur-xl shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] hover:shadow-[0_20px_45px_-10px_rgba(229,32,44,0.3)] transition-all duration-300 overflow-hidden"
-    >
-      {/* Top Gloss Highlight Line */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:via-red-500/50 transition-colors" />
-
-      {/* Image Container with Badges - Tap to Open on mobile/desktop */}
-      <div
-        role="button"
-        tabIndex={0}
-        aria-label={`View ${product.name} details`}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelect(product);
-          }
-        }}
+    <article className="surface group flex h-full flex-col overflow-hidden transition-colors hover:border-white/20">
+      <button
+        type="button"
         onClick={() => onSelect(product)}
-        className="relative aspect-[4/3] w-full overflow-hidden bg-black/40 cursor-pointer flex items-center justify-center p-3 sm:p-4"
+        className="relative block aspect-[4/3] w-full overflow-hidden bg-black/20 p-4 text-left sm:p-5"
+        aria-label={`View ${product.name}`}
       >
-        {/* Shimmer Skeleton Placeholder during image asset loading */}
-        {!imageLoaded && (
-          <div className="absolute inset-0 z-0 bg-white/[0.04] animate-shimmer flex items-center justify-center">
-            <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.06]" />
-          </div>
-        )}
-
         <img
           src={product.image}
           alt={product.name}
-          width={400}
-          height={300}
-          onLoad={() => setImageLoaded(true)}
-          className={`w-full h-full object-contain object-center hover-scale-img ${
-            imageLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
+          width={900}
+          height={675}
           loading="lazy"
+          decoding="async"
+          className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.03]"
         />
+        <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-md border border-white/10 bg-black/60 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
+          {product.badge ?? product.category}
+        </span>
+      </button>
 
-        {/* Category Tag on top right */}
-        <div className="absolute top-2.5 sm:top-3 right-2.5 sm:right-3 pointer-events-none z-10">
-          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-black/60 text-slate-300 border border-white/10 backdrop-blur-md">
-            {product.category}
-          </span>
-        </div>
-
-        {/* Quick View Button on Image Hover (desktop) */}
-        <div className="absolute inset-0 hidden sm:flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 backdrop-blur-[2px] z-10">
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+        <h3 className="text-sm font-semibold leading-snug text-white sm:text-base">
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect(product);
-            }}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/90 hover:bg-white text-slate-900 text-xs font-bold shadow-xl transform scale-95 hover:scale-100 transition-all"
+            type="button"
+            onClick={() => onSelect(product)}
+            className="text-left transition-colors hover:text-red-300"
           >
-            <Eye className="w-3.5 h-3.5 text-red-600" />
-            <span>Full Specs & Photos</span>
+            {product.name}
           </button>
-        </div>
-      </div>
-
-      {/* Content Container */}
-      <div className="flex flex-col flex-1 p-3.5 sm:p-5">
-        {/* Title */}
-        <h3
-          onClick={() => onSelect(product)}
-          className="font-display text-xl sm:text-2xl font-bold tracking-wide text-white group-hover:text-red-400 transition-colors line-clamp-2 min-h-[3rem] cursor-pointer mb-2"
-        >
-          {product.name}
         </h3>
+        <p className="mt-1 hidden line-clamp-2 text-xs leading-relaxed text-slate-400 sm:block">
+          {product.shortDescription}
+        </p>
 
-        {/* Price & Availability */}
-        <div className="mt-auto pt-2.5 sm:pt-3 border-t border-white/[0.07] flex items-center justify-between">
+        <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <div>
-            <span className="text-[10px] text-slate-400 block font-medium">
-              Price
-            </span>
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-2xl font-bold text-white tracking-wide">
-                {product.variations && product.variations.length > 0
-                  ? `From ₹${product.price.toLocaleString('en-IN')}`
-                  : product.price === 0
-                  ? 'FREE'
-                  : `₹${product.price.toLocaleString('en-IN')}`}
+            <span className="block text-[10px] uppercase tracking-wide text-slate-500">Price</span>
+            <span className="flex items-baseline gap-1.5">
+              <span className="text-lg font-bold text-white sm:text-xl">
+                {productPriceLabel(product)}
               </span>
               {product.originalPrice && product.originalPrice > product.price && !product.variations && (
-                <span className="text-xs text-slate-400 line-through">
-                  ₹{product.originalPrice.toLocaleString('en-IN')}
+                <span className="text-xs text-slate-500 line-through">
+                  {formatINR(product.originalPrice)}
                 </span>
               )}
-            </div>
+            </span>
           </div>
 
-          {/* Quick Quote Add Button - >=44px Touch Target */}
           <button
+            type="button"
             onClick={() => {
-              if (product.variations && product.variations.length > 0) {
-                onSelect(product);
-              } else {
-                onAddToInquiry(product);
-              }
+              if (product.variations?.length) onSelect(product);
+              else onAddToInquiry(product);
             }}
-            className={`p-2.5 rounded-xl text-xs font-semibold border transition-all min-h-[44px] min-w-[44px] flex items-center justify-center ${
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors ${
               isInInquiry
-                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white border-white/[0.08]'
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.09] hover:text-white'
             }`}
-            title={isInInquiry ? 'Already in Inquiry Quote' : 'Add to Multi-Product Quote'}
-            aria-label={isInInquiry ? 'In Quote List' : 'Add to Inquiry Quote'}
+            aria-label={isInInquiry ? 'Already in quote list' : 'Add to quote list'}
+            title={isInInquiry ? 'Already in quote list' : 'Add to quote list'}
           >
-            {isInInquiry ? (
-              <Check className="w-4 h-4" />
-            ) : (
-              <Plus className="w-4 h-4" />
-            )}
+            {isInInquiry ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           </button>
         </div>
 
-        {/* Action Buttons Row */}
-        <div className="grid grid-cols-2 gap-2 mt-3.5 sm:mt-4">
+        <div className="mt-3 flex items-center gap-2">
           <button
+            type="button"
             onClick={() => onSelect(product)}
-            className="flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-slate-200 border border-white/[0.08] transition-all min-h-[44px]"
+            className="btn btn-secondary h-10 flex-1 px-2 text-xs"
           >
-            <Eye className="w-3.5 h-3.5 text-slate-400" />
-            <span>Specs</span>
+            <Eye className="h-3.5 w-3.5" />
+            Details
           </button>
-
-          {/* Buy Now / Direct WhatsApp Redirect */}
           <a
-            href={whatsappUrl}
+            href={createProductWhatsAppUrl(product)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#CB2522] to-[#b01e1b] hover:from-[#d82d29] hover:to-[#CB2522] text-xs font-bold text-white shadow-[0_0_15px_rgba(203,37,34,0.35)] hover:shadow-[0_4px_20px_rgba(203,37,34,0.5)] transition-all transform active:scale-95 min-h-[44px]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand text-white transition-colors hover:bg-brand-dark"
+            aria-label={`Ask about ${product.name} on WhatsApp`}
+            title="Ask on WhatsApp"
           >
-            <MessageCircle className="w-3.5 h-3.5 fill-white" />
-            <span>Buy on WA</span>
+            <MessageCircle className="h-4 w-4" />
           </a>
         </div>
       </div>
-    </motion.div>
+    </article>
   );
-};
+}

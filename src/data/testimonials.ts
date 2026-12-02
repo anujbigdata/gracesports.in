@@ -7,7 +7,7 @@ export const TESTIMONIALS: Testimonial[] = [
     role: 'Coach',
     academy: 'Alight TT Academy',
     avatar: '/images/avatars/Aditya Awasthi.webp',
-    content: "Impressed by Grace Sport' comprehensive range of table tennis products, from premium tables to high-performance TT racks and balls, they are truly a go-to destination for any table tennis player.",
+    content: "We buy our tables, racks and balls from Grace Sport. Their range covers everything a table tennis player needs.",
     rating: 5
   },
   {
@@ -16,7 +16,7 @@ export const TESTIMONIALS: Testimonial[] = [
     role: 'Coach',
     academy: 'GTTA',
     avatar: '/images/avatars/Prabhjot Singh.webp',
-    content: 'Outstanding customer service is a key differentiator, and Grace Sport understands this well. Whether it\'s promptly addressing inquiries, resolving issues, or going the extra mile to meet customer needs, they consistently strive to exceed expectations. Grace Sport strikes the right balance by offering products that meet high standards of quality without breaking the bank.',
+    content: "Grace Sport strikes the right balance — equipment that meets high standards of quality without breaking the bank.",
     rating: 5
   },
   {
@@ -25,7 +25,7 @@ export const TESTIMONIALS: Testimonial[] = [
     role: 'Founder',
     academy: 'Pinnacle TT Academy',
     avatar: '/images/avatars/deepak malik.webp',
-    content: 'Grace Sport impresses with their exceptional table tennis products and trendy sportswear, elevating the game and style of every player on the court.',
+    content: "Grace Sport's table tennis products and sportswear are excellent. Our players notice the difference.",
     rating: 5
   },
   {
@@ -34,7 +34,7 @@ export const TESTIMONIALS: Testimonial[] = [
     role: 'Coach',
     academy: 'JKG TT Academy',
     avatar: '/images/avatars/Vibhore Khare.webp',
-    content: "Grace Sport stands out as a premier table tennis company, excelling in both quality sports gear and fashionable attire to enhance every player's performance and appearance.",
+    content: "Grace Sport stands out for the quality of its sports gear and playing attire.",
     rating: 5
   },
   {
@@ -43,7 +43,7 @@ export const TESTIMONIALS: Testimonial[] = [
     role: 'Coach',
     academy: 'Allahabad TT Academy',
     avatar: '/images/avatars/Ebadur Rahman.webp',
-    content: 'Grace Sport delivers top-notch table tennis equipment with unrivaled precision and performance, making it a go-to brand for players of all levels.',
+    content: "Top-notch table tennis equipment, with the precision and performance players of every level need.",
     rating: 5
   },
   {
@@ -52,7 +52,7 @@ export const TESTIMONIALS: Testimonial[] = [
     role: 'Coach',
     academy: 'M.R.S. TT Academy',
     avatar: '/images/avatars/Anand Shandilya.webp',
-    content: 'Grace Sport elevates the game of table tennis with their innovative designs and exceptional quality, setting the standard for excellence in the industry.',
+    content: "Grace Sport sets a high standard for table tennis equipment in India.",
     rating: 5
   },
   {
@@ -94,10 +94,8 @@ export const TESTIMONIALS: Testimonial[] = [
 ];
 
 export const BRAND_STATS = [
-  { value: '2021', label: 'Founding Year', subtext: 'Established in Meerut Sports Hub' },
-  { value: '5,000+', label: 'Happy Customers', subtext: 'Players & Academy Owners' },
-  { value: '350+', label: 'Academies Onboard', subtext: 'Training Centers Across India' },
-  { value: '5.0 ★', label: 'Google Rating', subtext: 'Verified Coach Reviews' },
-  { value: '750+', label: 'Projects Completed', subtext: 'Table Tennis Court Setups' },
-  { value: '300+', label: 'Partners in India', subtext: 'Distributors & Retail Network' }
+  { value: '2021', label: 'Founded in Meerut', subtext: 'Manufacturing since 2021' },
+  { value: '350+', label: 'Academies served', subtext: 'Clubs and training centres' },
+  { value: 'TTFI', label: 'Approved equipment', subtext: 'Competition-grade products' },
+  { value: 'Pan-India', label: 'Delivery & export', subtext: 'Factory-direct supply' },
 ];

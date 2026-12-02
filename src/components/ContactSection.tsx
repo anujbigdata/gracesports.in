@@ -1,177 +1,158 @@
-import React from 'react';
-import { DISPLAY_PHONE, OFFICIAL_EMAIL, FACTORY_ADDRESS, createGeneralWhatsAppUrl } from '../utils/whatsapp';
-import { FadeIn } from './FadeIn';
+import { useState } from 'react';
+import { Building2, Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import {
-  MapPin,
-  Phone,
-  Mail,
-  MessageCircle,
-  Clock,
-  Building2,
-  ExternalLink
-} from 'lucide-react';
+  DISPLAY_PHONE,
+  FACTORY_ADDRESS,
+  OFFICIAL_EMAIL,
+  createGeneralWhatsAppUrl,
+} from '../lib/site';
 
-export const ContactSection: React.FC = () => {
+const MAP_EMBED =
+  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3488.8169137686755!2d77.6797059!3d29.022409699999994!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390c65ddec654f49%3A0x6ea9eb169e1e98c5!2sGrace%20Sports!5e0!3m2!1sen!2sin!4v1789654199323!5m2!1sen!2sin';
+
+const MAP_LINK = 'https://www.google.com/maps/place/Grace+Sports/@29.0224097,77.6797059,17z';
+
+export function ContactSection() {
+  const [mapLoaded, setMapLoaded] = useState(false);
+
   return (
-    <section className="py-10 sm:py-16 sm:py-20 border-b border-white/[0.06] relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <FadeIn direction="up" distance={20}>
-          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-1.5 sm:space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] sm:text-xs font-semibold text-red-400 uppercase tracking-wider">
-              <Building2 className="w-3.5 h-3.5" />
-              <span>DIRECT FACTORY & EXPORT HEADQUARTERS</span>
+    <section className="section">
+      <div className="container-page">
+        <div className="max-w-2xl">
+          <p className="eyebrow">
+            <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Factory & export office
+          </p>
+          <h1 className="mt-4 text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
+            Talk to Grace Sport
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-slate-400 sm:text-lg">
+            Questions about a product, an academy setup or a bulk order? Our team in Meerut can help.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8">
+          <div className="space-y-3">
+            <div className="surface flex items-start gap-4 p-4 sm:p-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                <MapPin className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-white">Factory & office</h2>
+                <p className="mt-1 text-sm leading-relaxed text-slate-300">{FACTORY_ADDRESS}</p>
+                <a
+                  href={MAP_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-red-300 hover:text-red-200"
+                >
+                  Get directions
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
             </div>
-            <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white uppercase tracking-tight leading-tight">
-              Don't Hesitate to Contact With Us
-            </h2>
-            <p className="text-slate-400 text-sm sm:text-base">
-              To empower every table tennis enthusiast with top-quality equipment. We're here to answer every equipment question, bulk quote, and academy setup.
-            </p>
+
+            <div className="surface flex items-start gap-4 p-4 sm:p-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                <Phone className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-white">Phone</h2>
+                <a
+                  href="tel:+918791864565"
+                  className="mt-1 block text-sm font-semibold text-slate-200 hover:text-white"
+                >
+                  {DISPLAY_PHONE}
+                </a>
+                <p className="mt-1 text-xs text-slate-500">Mon–Sat, 9:00 AM – 8:00 PM IST</p>
+              </div>
+            </div>
+
+            <div className="surface flex items-start gap-4 p-4 sm:p-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                <Mail className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-white">Email</h2>
+                <a
+                  href={`mailto:${OFFICIAL_EMAIL}`}
+                  className="mt-1 block text-sm font-semibold text-slate-200 hover:text-white"
+                >
+                  {OFFICIAL_EMAIL}
+                </a>
+                <p className="mt-1 text-xs text-slate-500">
+                  For institutional tenders and purchase orders
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-slate-400">
+              <Clock className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+              <span>
+                Working hours: <strong className="text-slate-200">9:00 AM – 8:00 PM IST</strong>{' '}
+                (Monday – Saturday)
+              </span>
+            </div>
+
+            <a
+              href={createGeneralWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary w-full"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Chat with us on WhatsApp
+            </a>
           </div>
-        </FadeIn>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-stretch">
-          {/* Left: Contact Info in Liquid Glass Cards */}
-          <div className="lg:col-span-5 space-y-3.5 sm:space-y-4 flex flex-col justify-between">
-            <div className="space-y-3.5 sm:space-y-4">
-              <FadeIn direction="up" distance={16} delay={0.05}>
-                {/* Address */}
-                <div className="p-4 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl hover:border-red-500/40 transition-all flex items-start gap-3.5 sm:gap-4">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-red-600/20 text-red-400 border border-red-500/30 shrink-0">
-                    <MapPin className="w-5 h-5 sm:w-6 sm:h-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-display text-lg sm:text-xl font-bold text-white uppercase tracking-wide">
-                      Office Location
-                    </h4>
-                    <p className="text-sm sm:text-base text-slate-300 mt-1 leading-relaxed">
-                      {FACTORY_ADDRESS}
-                    </p>
-                    <span className="text-[10px] sm:text-[11px] text-red-400 font-semibold block mt-1.5 sm:mt-2">
-                      Meerut Sports Manufacturing Industrial Zone
-                    </span>
-                  </div>
-                </div>
-              </FadeIn>
-
-              <FadeIn direction="up" distance={16} delay={0.12}>
-                {/* Direct Phone */}
-                <div className="p-4 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl hover:border-red-500/40 transition-all flex items-start gap-3.5 sm:gap-4">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-red-600/20 text-red-400 border border-red-500/30 shrink-0">
-                    <Phone className="w-5 h-5 sm:w-6 sm:h-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-display text-lg sm:text-xl font-bold text-white uppercase tracking-wide">
-                      Phone Number
-                    </h4>
-                    <a
-                      href="tel:+918791864565"
-                      className="text-base sm:text-lg font-bold text-white hover:text-red-400 transition-colors block mt-0.5"
-                    >
-                      {DISPLAY_PHONE}
-                    </a>
-                    <span className="text-[11px] sm:text-xs text-slate-400 block mt-1">
-                      Instant call access
-                    </span>
-                  </div>
-                </div>
-              </FadeIn>
-
-              <FadeIn direction="up" distance={16} delay={0.18}>
-                {/* Email */}
-                <div className="p-4 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl hover:border-red-500/40 transition-all flex items-start gap-3.5 sm:gap-4">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-red-600/20 text-red-400 border border-red-500/30 shrink-0">
-                    <Mail className="w-5 h-5 sm:w-6 sm:h-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-display text-lg sm:text-xl font-bold text-white uppercase tracking-wide">
-                      Official Email
-                    </h4>
-                    <a
-                      href={`mailto:${OFFICIAL_EMAIL}`}
-                      className="text-xs sm:text-sm font-semibold text-slate-200 hover:text-red-400 transition-colors block mt-0.5"
-                    >
-                      {OFFICIAL_EMAIL}
-                    </a>
-                    <span className="text-[11px] sm:text-xs text-slate-400 block mt-1">
-                      For formal institutional tenders & academy purchase orders
-                    </span>
-                  </div>
-                </div>
-              </FadeIn>
-
-              <FadeIn direction="up" distance={16} delay={0.24}>
-                {/* Timings */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] border border-white/[0.05] flex items-center gap-3 text-xs text-slate-400">
-                  <Clock className="w-4 h-4 text-red-400 shrink-0" />
-                  <span>
-                    Working Hours: <strong>9:00 AM – 8:00 PM IST</strong> (Mon – Sat)
-                  </span>
-                </div>
-              </FadeIn>
-            </div>
-
-            {/* Quick WhatsApp Button */}
-            <FadeIn direction="up" distance={16} delay={0.28}>
+          <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-surface">
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] p-4 sm:p-5">
+              <div>
+                <h2 className="text-base font-bold text-white">Visit the factory</h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Table viewings and bulk academy pickups in Meerut.
+                </p>
+              </div>
               <a
-                href={createGeneralWhatsAppUrl()}
+                href={MAP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#CB2522] via-[#CB2522] to-[#b01e1b] hover:from-[#d82d29] hover:to-[#CB2522] text-white font-bold text-sm shadow-[0_0_25px_rgba(203,37,34,0.3)] transition-all transform active:scale-95 cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-red-300 hover:text-red-200"
               >
-                <MessageCircle className="w-4 h-4 fill-white shrink-0" />
-                <span>Chat Direct on WhatsApp (+91 8791864565)</span>
+                Open map
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
-            </FadeIn>
-          </div>
+            </div>
 
-          {/* Right: Google Maps Location in Liquid Glass */}
-          <div className="lg:col-span-7">
-            <FadeIn direction="up" distance={22} delay={0.1} className="h-full">
-              <div className="rounded-3xl p-1 bg-gradient-to-br from-white/10 via-red-950/30 to-black/80 border border-white/[0.1] backdrop-blur-2xl shadow-2xl h-full">
-                <div className="rounded-[22px] bg-[#0A0D16]/95 p-4 sm:p-6 lg:p-8 border border-white/[0.04] h-full flex flex-col justify-between space-y-4 sm:space-y-5">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-red-600/15 border border-red-500/30 text-[10px] sm:text-xs font-semibold text-red-400 uppercase tracking-wider">
-                        <MapPin className="w-3.5 h-3.5" />
-                        <span>OUR LOCATION</span>
-                      </div>
-                      <a
-                        href="https://www.google.com/maps/place/Grace+Sports/@29.0224097,77.6797059,17z"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300 font-semibold transition-colors"
-                      >
-                        <span>Open in Google Maps</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-                    <h3 className="font-display text-xl sm:text-3xl font-bold text-white uppercase">
-                      Visit Grace Sport
-                    </h3>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Direct factory inspections, tournament table viewings, and bulk academy pickups in Meerut.
-                    </p>
-                  </div>
-
-                  {/* Responsive Google Maps Embed */}
-                  <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 shadow-lg min-h-[350px] sm:min-h-[420px] lg:min-h-[440px] flex-1 bg-black/50">
-                    <iframe
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3488.8169137686755!2d77.6797059!3d29.022409699999994!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390c65ddec654f49%3A0x6ea9eb169e1e98c5!2sGrace%20Sports!5e0!3m2!1sen!2sin!4v1789654199323!5m2!1sen!2sin"
-                      className="absolute inset-0 w-full h-full border-0"
-                      allowFullScreen
-                      loading="lazy"
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      title="Grace Sport Google Map Location"
-                    />
-                  </div>
-                </div>
-              </div>
-            </FadeIn>
+            <div className="relative min-h-[360px] sm:min-h-[460px]">
+              {mapLoaded ? (
+                <iframe
+                  src={MAP_EMBED}
+                  title="Grace Sport location on Google Maps"
+                  className="absolute inset-0 h-full w-full border-0"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setMapLoaded(true)}
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.05),transparent_65%)] p-6 text-center transition-colors hover:bg-white/[0.03]"
+                >
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-brand">
+                    <MapPin className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                  <span className="text-sm font-semibold text-white">Load interactive map</span>
+                  <span className="max-w-xs text-xs leading-relaxed text-slate-500">
+                    The map is loaded only when you ask for it, to keep this page fast.
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
     </section>
   );
-};
+}

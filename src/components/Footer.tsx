@@ -1,207 +1,139 @@
-import React, { useState } from 'react';
+import { FileText, Lock, Mail, MapPin, MessageCircle, Phone, RotateCcw } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
-import { ActiveTab } from '../types';
-import { DISPLAY_PHONE, OFFICIAL_EMAIL, FACTORY_ADDRESS, createGeneralWhatsAppUrl } from '../utils/whatsapp';
+import { pathForTab } from '../lib/router';
 import {
-  MapPin,
-  Phone,
-  Mail,
-  MessageCircle,
-  ShieldCheck,
-  Award,
-  ChevronRight,
-  FileText,
-  Lock,
-  RotateCcw
-} from 'lucide-react';
+  DISPLAY_PHONE,
+  FACTORY_ADDRESS,
+  OFFICIAL_EMAIL,
+  createGeneralWhatsAppUrl,
+} from '../lib/site';
+import type { ActiveTab } from '../types';
+import type { PolicyKind } from './PolicyModal';
 
 interface FooterProps {
-  setActiveTab: (tab: ActiveTab) => void;
-  onOpenPolicy: (policy: 'terms' | 'refund' | 'privacy') => void;
+  onNavigate: (tab: ActiveTab) => void;
+  onOpenPolicy: (policy: PolicyKind) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({
-  setActiveTab,
-  onOpenPolicy,
-}) => {
+const NAV: { id: ActiveTab; label: string }[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'catalogue', label: 'Catalogue' },
+  { id: 'about', label: 'About' },
+  { id: 'gallery', label: 'Gallery' },
+  { id: 'contact', label: 'Contact' },
+];
+
+export function Footer({ onNavigate, onOpenPolicy }: FooterProps) {
   return (
-    <footer className="bg-[#05070B] border-t border-white/[0.08] text-slate-400 text-sm relative overflow-hidden">
-      {/* Liquid Red Glow at Bottom */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-red-600/10 blur-[100px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10">
-          {/* Col 1: Brand & Bio (5 cols) */}
-          <div className="lg:col-span-5 space-y-4">
-            <BrandLogo size="lg" showSubtitle={true} showBadge={false} />
-            <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-sm pt-2">
-              Manufacturer, Importer & Exporter of Table Tennis Products. Providing tournament-grade equipment to champions, national academies, and schools across India since 2021.
+    <footer className="border-t border-white/[0.08] bg-[#080a0d]">
+      <div className="container-page py-12 sm:py-16">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <BrandLogo showSubtitle />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+              Manufacturer, importer and exporter of table tennis equipment. Supplying tournament
+              tables, balls, arena gear and academy accessories from Meerut since 2021.
             </p>
-
-            <div className="flex items-center gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-600/20 text-red-400 border border-red-500/30 text-xs font-bold">
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                ALL IN ONE SPORTS
-              </span>
-            </div>
+            <a
+              href={createGeneralWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary mt-5"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Order on WhatsApp
+            </a>
           </div>
 
-          {/* Col 2: Quick Links (2 cols) */}
-          <div className="lg:col-span-2 space-y-3">
-            <h4 className="font-display text-base sm:text-lg font-bold text-white uppercase tracking-wider">
-              Quick Navigation
-            </h4>
-            <ul className="space-y-1.5 sm:space-y-2 text-sm sm:text-base">
+          <nav className="lg:col-span-2" aria-label="Footer navigation">
+            <h2 className="text-sm font-bold text-white">Company</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              {NAV.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={pathForTab(item.id)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onNavigate(item.id);
+                    }}
+                    className="text-slate-400 transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="lg:col-span-2">
+            <h2 className="text-sm font-bold text-white">Information</h2>
+            <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <button
-                  onClick={() => {
-                    setActiveTab('home');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="py-1 hover:text-red-400 transition-colors inline-flex items-center"
+                  type="button"
+                  onClick={() => onOpenPolicy('privacy')}
+                  className="inline-flex items-center gap-2 text-slate-400 transition-colors hover:text-white"
                 >
-                  Home
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  Privacy policy
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => {
-                    setActiveTab('catalogue');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="py-1 hover:text-red-400 transition-colors inline-flex items-center"
+                  type="button"
+                  onClick={() => onOpenPolicy('refund')}
+                  className="inline-flex items-center gap-2 text-slate-400 transition-colors hover:text-white"
                 >
-                  Product Catalogue
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Refund & returns
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => {
-                    setActiveTab('about');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="py-1 hover:text-red-400 transition-colors inline-flex items-center"
+                  type="button"
+                  onClick={() => onOpenPolicy('terms')}
+                  className="inline-flex items-center gap-2 text-slate-400 transition-colors hover:text-white"
                 >
-                  About Vardhan Mashi
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => {
-                    setActiveTab('gallery');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="py-1 hover:text-red-400 transition-colors inline-flex items-center"
-                >
-                  Gallery
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => {
-                    setActiveTab('contact');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="py-1 hover:text-red-400 transition-colors inline-flex items-center"
-                >
-                  Contact
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  Terms & conditions
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Col 3: Useful Links & Policies (2 cols) */}
-          <div className="lg:col-span-2 space-y-3">
-            <h4 className="font-display text-base sm:text-lg font-bold text-white uppercase tracking-wider">
-              Useful Links
-            </h4>
-            <ul className="space-y-1.5 sm:space-y-2 text-sm sm:text-base">
-              <li>
-                <button
-                  onClick={() => onOpenPolicy('privacy')}
-                  className="py-1 hover:text-red-400 transition-colors flex items-center gap-2"
-                >
-                  <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                  <span>Privacy Policy</span>
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onOpenPolicy('refund')}
-                  className="py-1 hover:text-red-400 transition-colors flex items-center gap-2"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                  <span>Refund & Returns</span>
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onOpenPolicy('terms')}
-                  className="py-1 hover:text-red-400 transition-colors flex items-center gap-2"
-                >
-                  <FileText className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                  <span>Terms & Conditions</span>
-                </button>
+          <div className="lg:col-span-3">
+            <h2 className="text-sm font-bold text-white">Contact</h2>
+            <ul className="mt-3 space-y-3 text-sm text-slate-400">
+              <li className="flex gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                <span className="leading-relaxed">{FACTORY_ADDRESS}</span>
               </li>
               <li>
                 <a
-                  href={createGeneralWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-1 hover:text-red-400 transition-colors flex items-center gap-2"
+                  href="tel:+918791864565"
+                  className="flex items-center gap-2.5 transition-colors hover:text-white"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                  <span>WhatsApp Inquiries</span>
+                  <Phone className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                  {DISPLAY_PHONE}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${OFFICIAL_EMAIL}`}
+                  className="flex items-center gap-2.5 transition-colors hover:text-white"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                  {OFFICIAL_EMAIL}
                 </a>
               </li>
             </ul>
           </div>
-
-          {/* Col 4: Contact & Factory Details (3 cols) */}
-          <div className="lg:col-span-3 space-y-3">
-            <h4 className="font-display text-base sm:text-lg font-bold text-white uppercase tracking-wider">
-              Factory Contact
-            </h4>
-            <div className="space-y-2.5 text-xs text-slate-300">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                <span className="leading-relaxed">{FACTORY_ADDRESS}</span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-red-400 shrink-0" />
-                <a href="tel:+918791864565" className="hover:text-red-400 font-semibold transition-colors py-0.5">
-                  {DISPLAY_PHONE}
-                </a>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-red-400 shrink-0" />
-                <a href={`mailto:${OFFICIAL_EMAIL}`} className="hover:text-red-400 transition-colors py-0.5">
-                  {OFFICIAL_EMAIL}
-                </a>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <a
-                href={createGeneralWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full min-h-[48px] flex flex-col items-center justify-center gap-1 py-2.5 px-4 rounded-xl bg-[#CB2522] hover:bg-[#b01e1b] active:scale-[0.98] text-white font-bold text-xs shadow-[0_0_20px_rgba(203,37,34,0.35)] transition-all"
-              >
-                <span className="flex items-center gap-2"><MessageCircle className="w-4 h-4 fill-white shrink-0" />Order on WhatsApp</span>
-                <span className="text-[10px] font-normal text-red-100/80">(+91 8791864565)</span>
-              </a>
-            </div>
-          </div>
         </div>
 
-        {/* Bottom Copyright */}
-        <div className="mt-10 sm:mt-12 pt-6 border-t border-white/[0.06] flex items-center justify-center text-center text-[11px] sm:text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} Grace Sport. All Rights Reserved. India's Table Tennis Equipment Manufacturer.</p>
+        <div className="mt-10 border-t border-white/[0.06] pt-6 text-center text-xs text-slate-500">
+          © {new Date().getFullYear()} Grace Sport. All rights reserved.
         </div>
       </div>
     </footer>
   );
-};
+}

@@ -1,147 +1,139 @@
-import React, { useEffect } from 'react';
-import { X, ShieldCheck, FileText, Lock, RotateCcw } from 'lucide-react';
-import { FACTORY_ADDRESS, OFFICIAL_EMAIL } from '../utils/whatsapp';
+import { useRef } from 'react';
+import { FileText, Lock, RotateCcw, X } from 'lucide-react';
+import { useBodyScrollLock, useEscapeKey, useFocusTrap } from '../lib/useDialog';
+import { FACTORY_ADDRESS, OFFICIAL_EMAIL } from '../lib/site';
+
+export type PolicyKind = 'terms' | 'refund' | 'privacy';
 
 interface PolicyModalProps {
-  policy: 'terms' | 'refund' | 'privacy' | null;
+  policy: PolicyKind | null;
   onClose: () => void;
 }
 
-export const PolicyModal: React.FC<PolicyModalProps> = ({ policy, onClose }) => {
-  // Lock body scroll when modal is open
-  useEffect(() => {
-    if (policy) {
-      document.body.classList.add('modal-open');
-    } else {
-      document.body.classList.remove('modal-open');
-    }
-    return () => {
-      document.body.classList.remove('modal-open');
-    };
-  }, [policy]);
+const TITLES: Record<PolicyKind, string> = {
+  terms: 'Terms & Conditions',
+  refund: 'Refund & Returns',
+  privacy: 'Privacy Policy',
+};
+
+export function PolicyModal({ policy, onClose }: PolicyModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const open = Boolean(policy);
+
+  useBodyScrollLock(open);
+  useEscapeKey(open, onClose);
+  useFocusTrap(open, dialogRef);
 
   if (!policy) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 sm:items-center sm:p-4"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
+      role="presentation"
     >
       <div
-        className="relative w-full max-w-3xl rounded-3xl bg-[#0A0E18] border border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
-        onClick={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        tabIndex={-1}
+        className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-white/[0.1] bg-surface shadow-2xl sm:rounded-2xl animate-fade-in"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="policy-title"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-white/[0.08] bg-white/[0.02] shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 rounded-xl bg-red-600/20 text-red-400 border border-red-500/30 shrink-0">
-              {policy === 'privacy' && <Lock className="w-5 h-5" />}
-              {policy === 'refund' && <RotateCcw className="w-5 h-5" />}
-              {policy === 'terms' && <FileText className="w-5 h-5" />}
-            </div>
-            <div className="min-w-0">
-              <h3 className="font-display text-2xl font-bold text-white uppercase tracking-wide">
-                {policy === 'privacy' && 'Privacy Policy'}
-                {policy === 'refund' && 'Refund and Returns Policy'}
-                {policy === 'terms' && 'Terms & Conditions'}
-              </h3>
-              <span className="text-xs text-slate-400">
-                Official Grace Sport Legal Documentation
-              </span>
+        <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand">
+              {policy === 'privacy' && <Lock className="h-5 w-5" aria-hidden="true" />}
+              {policy === 'refund' && <RotateCcw className="h-5 w-5" aria-hidden="true" />}
+              {policy === 'terms' && <FileText className="h-5 w-5" aria-hidden="true" />}
+            </span>
+            <div>
+              <h2 id="policy-title" className="text-lg font-bold text-white">
+                {TITLES[policy]}
+              </h2>
+              <p className="text-xs text-slate-400">Grace Sport · Effective 1 May 2025</p>
             </div>
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.05] shrink-0"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-white/[0.06] hover:text-white"
+            data-autofocus
+              aria-label="Close policy"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6 sm:p-8 overflow-y-auto overscroll-contain space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed">
+        <div className="space-y-4 overflow-y-auto overscroll-contain p-4 text-sm leading-relaxed text-slate-300 sm:p-6">
           {policy === 'terms' && (
             <>
-              <p className="font-semibold text-white">
-                Effective Date: 1 May 2025 | Grace Sport Table Tennis
-              </p>
-              <h4 className="text-white font-bold text-base mt-4">1. Acceptance of Terms</h4>
+              <h3 className="font-semibold text-white">1. Acceptance of terms</h3>
               <p>
-                By accessing Grace Sport's catalogue, inquiring about products, or placing offline purchase orders via WhatsApp or telephone, you confirm your acceptance of these Terms and Conditions.
+                By browsing this catalogue, requesting a quotation, or placing an order by WhatsApp
+                or telephone, you accept these terms and conditions.
               </p>
-              <h4 className="text-white font-bold text-base mt-4">2. Product Orders & Dispatches</h4>
+              <h3 className="font-semibold text-white">2. Orders and dispatch</h3>
               <p>
-                All orders are subject to stock availability and manufacturing schedules. Grace Sport provides direct factory quotes. Due to fluctuating freight charges on heavy table tennis tables (120kg+), final delivered invoices include negotiated carrier logistics.
+                All orders are subject to stock availability and manufacturing schedules. Quotations
+                are prepared directly by our factory. Freight for heavy table tennis tables is
+                calculated separately and confirmed before dispatch.
               </p>
-              <h4 className="text-white font-bold text-base mt-4">3. Intellectual Property</h4>
+              <h3 className="font-semibold text-white">3. Intellectual property</h3>
               <p>
-                All brand marks, product certifications, photographs, and table model trademarks ("Sonic Pro", "Sonic X", "Grace Sport GS") are proprietary to Grace Sport Meerut.
+                Brand marks, product certifications, photographs and model names are the property of
+                Grace Sport, Meerut.
               </p>
-              <h4 className="text-white font-bold text-base mt-4">4. Governing Law</h4>
-              <p>
-                These terms are governed by the laws of Meerut, Uttar Pradesh, India.
-              </p>
+              <h3 className="font-semibold text-white">4. Governing law</h3>
+              <p>These terms are governed by the laws of Meerut, Uttar Pradesh, India.</p>
             </>
           )}
 
           {policy === 'refund' && (
             <>
-              <p className="font-semibold text-white">
-                Effective Date: 1 May 2025 | Grace Sport Table Tennis
-              </p>
-              <h4 className="text-white font-bold text-base mt-4">1. Returns & Exchanges Eligibility</h4>
+              <h3 className="font-semibold text-white">1. Returns and exchanges</h3>
               <p>
-                Grace Sport inspects all table tennis tables, tournament nets, and 40+ ABS balls prior to wooden-crate packaging. In the unlikely event of transit damage, clients must report within 7 days of receiving the consignment with photos/videos to {OFFICIAL_EMAIL} or via WhatsApp.
+                Every table, net and ball pack is inspected before packing. If a consignment arrives
+                damaged, report it within 7 days with photos or video to {OFFICIAL_EMAIL} or on
+                WhatsApp.
               </p>
-              <h4 className="text-white font-bold text-base mt-4">2. Transit Damage & Replacement</h4>
+              <h3 className="font-semibold text-white">2. Transit damage and replacement</h3>
               <p>
-                For defective or transit-damaged items, Grace Sport will arrange immediate replacement components (table wings, wheel assemblies, net clamps) at zero extra cost.
+                For defective or transit-damaged items, Grace Sport will arrange replacement
+                components at no extra cost.
               </p>
-              <h4 className="text-white font-bold text-base mt-4">3. Return Address</h4>
+              <h3 className="font-semibold text-white">3. Return address</h3>
               <p>
-                Consignments must be shipped back in original packaging to our factory at: <br />
-                <strong>{FACTORY_ADDRESS}</strong>
+                Returns must be shipped in original packaging to: <strong>{FACTORY_ADDRESS}</strong>
               </p>
             </>
           )}
 
           {policy === 'privacy' && (
             <>
-              <p className="font-semibold text-white">
-                Effective Date: 1 May 2025 | Grace Sport Table Tennis
-              </p>
-              <h4 className="text-white font-bold text-base mt-4">1. Information We Collect</h4>
+              <h3 className="font-semibold text-white">1. Information we collect</h3>
               <p>
-                We only collect information voluntarily provided by coaches, academies, and players when initiating WhatsApp inquiries, telephone calls, or quote requests (such as name, academy location, and contact numbers).
+                We only collect details you choose to share when requesting a quotation or contacting
+                us, such as your name, academy location and phone number.
               </p>
-              <h4 className="text-white font-bold text-base mt-4">2. No Payment Card Storage</h4>
+              <h3 className="font-semibold text-white">2. Payment data</h3>
               <p>
-                Grace Sport does not store credit card or bank credentials on this web portal, as all transactions occur via direct offline invoicing and authorized banking rails.
+                This website does not process payments and does not store card or bank credentials.
+                Transactions are completed through direct invoicing.
               </p>
-              <h4 className="text-white font-bold text-base mt-4">3. Contact</h4>
-              <p>
-                For any data privacy questions, contact our administrator at {OFFICIAL_EMAIL}.
-              </p>
+              <h3 className="font-semibold text-white">3. Contact</h3>
+              <p>For privacy questions, contact {OFFICIAL_EMAIL}.</p>
             </>
           )}
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-white/[0.08] bg-white/[0.02] flex justify-end shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-white transition-colors"
-          >
+        <div className="flex shrink-0 justify-end border-t border-white/[0.08] p-4">
+          <button type="button" onClick={onClose} className="btn btn-secondary">
             Close
           </button>
         </div>
       </div>
     </div>
   );
-};
+}

@@ -1,22 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { Product, ProductVariation } from '../types';
-import { createProductWhatsAppUrl, DISPLAY_PHONE } from '../utils/whatsapp';
+import { useEffect, useRef, useState } from 'react';
 import {
-  X,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Factory,
   MessageCircle,
+  Minus,
   PhoneCall,
   Plus,
-  Minus,
-  Check,
-  ShieldCheck,
   Truck,
-  RotateCcw,
-  Factory,
-  Sparkles,
-  Share2,
-  ChevronLeft,
-  ChevronRight
+  X,
 } from 'lucide-react';
+import { useBodyScrollLock, useEscapeKey, useFocusTrap } from '../lib/useDialog';
+import { formatINR } from '../lib/format';
+import { createProductWhatsAppUrl, DISPLAY_PHONE } from '../lib/site';
+import type { Product, ProductVariation } from '../types';
 
 interface ProductModalProps {
   product: Product | null;
@@ -27,405 +25,323 @@ interface ProductModalProps {
   onPrevProduct?: () => void;
 }
 
-export const ProductModal: React.FC<ProductModalProps> = ({
+export function ProductModal({
   product,
   onClose,
   onAddToInquiry,
   isInInquiry = false,
   onNextProduct,
   onPrevProduct,
-}) => {
+}: ProductModalProps) {
   const [quantity, setQuantity] = useState(1);
-  const [activeImage, setActiveImage] = useState<string>('');
-  const [copied, setCopied] = useState(false);
+  const [activeImage, setActiveImage] = useState('');
   const [selectedVariation, setSelectedVariation] = useState<ProductVariation | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const open = Boolean(product);
 
-  // Lock body scroll when modal is open and reset states
-  useEffect(() => {
-    if (product) {
-      document.body.classList.add('modal-open');
-      setQuantity(1);
-      setActiveImage('');
-      setSelectedVariation(product.variations && product.variations.length > 0 ? product.variations[0] : null);
-    }
-    return () => {
-      document.body.classList.remove('modal-open');
-    };
-  }, [product]);
+  useBodyScrollLock(open);
+  useEscapeKey(open, onClose);
+  useFocusTrap(open, dialogRef);
 
-  // Keyboard navigation for Next, Previous, and Escape
   useEffect(() => {
     if (!product) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') {
-        onPrevProduct?.();
-      } else if (e.key === 'ArrowRight') {
-        onNextProduct?.();
-      } else if (e.key === 'Escape') {
-        onClose();
-      }
+    setQuantity(1);
+    setActiveImage('');
+    setSelectedVariation(product.variations?.[0] ?? null);
+  }, [product?.id]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') onPrevProduct?.();
+      if (event.key === 'ArrowRight') onNextProduct?.();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [product, onNextProduct, onPrevProduct, onClose]);
+  }, [open, onNextProduct, onPrevProduct]);
 
   if (!product) return null;
 
-  const currentPrice = selectedVariation ? selectedVariation.price : product.price;
-  const currentOriginalPrice = selectedVariation ? selectedVariation.originalPrice : product.originalPrice;
+  const currentPrice = selectedVariation?.price ?? product.price;
+  const currentOriginalPrice = selectedVariation?.originalPrice ?? product.originalPrice;
   const currentImage = activeImage || product.image;
+  const totalPrice = currentPrice * quantity;
   const whatsappUrl = createProductWhatsAppUrl(
     product,
     quantity,
-    selectedVariation ? selectedVariation.name : undefined,
-    currentPrice
+    selectedVariation?.name,
+    currentPrice,
   );
 
-  const handleShare = () => {
-    const shareName = selectedVariation ? `${product.name} (${selectedVariation.name})` : product.name;
-    if (navigator.share) {
-      navigator.share({
-        title: shareName,
-        text: `${shareName} - ₹${currentPrice} | Grace Sport Table Tennis`,
-        url: window.location.href,
-      }).catch(() => {});
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
+  const images = product.galleryImages?.length ? [product.image, ...product.galleryImages] : [];
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 overflow-y-auto bg-black/85 backdrop-blur-md animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 sm:items-center sm:p-6"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="product-modal-title"
+      role="presentation"
     >
-      {/* Side floating navigation buttons for Desktop */}
-      {onPrevProduct && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onPrevProduct();
-          }}
-          className="hidden md:flex fixed left-4 lg:left-8 top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full bg-black/80 hover:bg-red-600 border border-white/20 hover:border-red-500 text-white items-center justify-center transition-all shadow-[0_4px_20px_rgba(0,0,0,0.8)] hover:scale-110"
-          title="Previous Product (Left Arrow)"
-          aria-label="Previous product"
-        >
-          <ChevronLeft className="w-6 h-6" />
-        </button>
-      )}
-      {onNextProduct && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onNextProduct();
-          }}
-          className="hidden md:flex fixed right-4 lg:right-8 top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full bg-black/80 hover:bg-red-600 border border-white/20 hover:border-red-500 text-white items-center justify-center transition-all shadow-[0_4px_20px_rgba(0,0,0,0.8)] hover:scale-110"
-          title="Next Product (Right Arrow)"
-          aria-label="Next product"
-        >
-          <ChevronRight className="w-6 h-6" />
-        </button>
-      )}
-
-      {/* Modal Container in Liquid Glass */}
       <div
-        className="relative w-full max-w-4xl rounded-2xl sm:rounded-3xl bg-[#0B0F19] border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_40px_rgba(229,32,44,0.15)] overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-white/[0.1] bg-surface shadow-2xl sm:rounded-2xl animate-fade-in"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="product-modal-title"
       >
-        {/* Top Header Controls */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-white/[0.08] bg-white/[0.02]">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-red-400 font-bold truncate">
-              {product.category}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-4 py-3 sm:px-6">
+          <span className="truncate text-xs font-semibold uppercase tracking-wider text-slate-400">
+            {product.category}
+          </span>
+          <div className="flex items-center gap-1">
             {onPrevProduct && (
               <button
+                type="button"
                 onClick={onPrevProduct}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.08] transition-all min-h-[40px] min-w-[40px] flex items-center justify-center"
-                title="Previous Product"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-white/[0.06] hover:text-white"
                 aria-label="Previous product"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="h-5 w-5" />
               </button>
             )}
             {onNextProduct && (
               <button
+                type="button"
                 onClick={onNextProduct}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.08] transition-all min-h-[40px] min-w-[40px] flex items-center justify-center"
-                title="Next Product"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-white/[0.06] hover:text-white"
                 aria-label="Next product"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="h-5 w-5" />
               </button>
             )}
             <button
-              onClick={handleShare}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.05] border border-white/[0.08] transition-all min-h-[40px] min-w-[40px] flex items-center justify-center"
-              title="Share Product"
-              aria-label="Share product"
-            >
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
-            </button>
-            <button
+              type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.05] border border-white/[0.08] transition-all min-h-[40px] min-w-[40px] flex items-center justify-center"
-              title="Close modal"
-              aria-label="Close modal"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-white/[0.06] hover:text-white"
+              data-autofocus
+              aria-label="Close product details"
             >
-              <X className="w-5 h-5" />
+              <X className="h-5 w-5" />
             </button>
           </div>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-4 sm:p-8 max-h-[85vh] overflow-y-auto overscroll-contain">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8">
-            {/* Left: Product Media Gallery */}
-            <div className="md:col-span-6 space-y-3.5">
-              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-black/60 border border-white/[0.08] flex items-center justify-center p-4 sm:p-6">
+        <div className="overflow-y-auto overscroll-contain p-4 sm:p-6">
+          <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+            <div className="space-y-3">
+              <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-black/30 p-4 sm:p-6">
                 <img
                   src={currentImage}
                   alt={product.name}
-                  className="w-full h-full object-contain object-center"
+                  width={900}
+                  height={675}
+                  decoding="async"
+                  className="h-full w-full object-contain"
                 />
-
-                {/* Mobile chevrons over image for fast switching */}
-                {onPrevProduct && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onPrevProduct();
-                    }}
-                    className="md:hidden absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/70 backdrop-blur-md text-white border border-white/20 flex items-center justify-center shadow-lg active:scale-95"
-                    aria-label="Previous product"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                )}
-                {onNextProduct && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onNextProduct();
-                    }}
-                    className="md:hidden absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/70 backdrop-blur-md text-white border border-white/20 flex items-center justify-center shadow-lg active:scale-95"
-                    aria-label="Next product"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                )}
               </div>
 
-              {/* Gallery Thumbnails — horizontal scroll on mobile */}
-              {product.galleryImages && product.galleryImages.length > 0 && (
-                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                  <button
-                    onClick={() => setActiveImage(product.image)}
-                    className={`relative w-16 h-14 sm:w-20 sm:h-16 rounded-xl overflow-hidden border transition-all shrink-0 bg-black/40 p-1 flex items-center justify-center ${
-                      currentImage === product.image ? 'border-red-500 scale-105' : 'border-white/10 opacity-70'
-                    }`}
-                  >
-                    <img src={product.image} alt={`${product.name} primary photo`} className="w-full h-full object-contain" />
-                  </button>
-                  {product.galleryImages.map((img, i) => (
+              {images.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                  {images.map((image, index) => (
                     <button
-                      key={i}
-                      onClick={() => setActiveImage(img)}
-                      className={`relative w-16 h-14 sm:w-20 sm:h-16 rounded-xl overflow-hidden border transition-all shrink-0 bg-black/40 p-1 flex items-center justify-center ${
-                        currentImage === img ? 'border-red-500 scale-105' : 'border-white/10 opacity-70'
+                      key={`${image}-${index}`}
+                      type="button"
+                      onClick={() => setActiveImage(image)}
+                      className={`flex h-14 w-16 shrink-0 items-center justify-center rounded-lg border bg-black/30 p-1 ${
+                        currentImage === image ? 'border-brand' : 'border-white/10 opacity-70'
                       }`}
+                      aria-label={`View image ${index + 1}`}
                     >
-                      <img src={img} alt={`${product.name} view ${i + 1}`} className="w-full h-full object-contain" />
+                      <img
+                        src={image}
+                        alt=""
+                        width={64}
+                        height={56}
+                        loading="lazy"
+                        className="h-full w-full object-contain"
+                      />
                     </button>
                   ))}
                 </div>
               )}
 
-              {/* Trust badges */}
-              <div className="grid grid-cols-3 gap-2 pt-1 text-center text-xs">
-                <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/[0.06]">
-                  <Factory className="w-4 h-4 mx-auto text-red-400 mb-1" />
-                  <span className="text-slate-300 font-semibold block text-[10px] sm:text-[11px]">Factory Direct</span>
-                  <span className="text-[9px] sm:text-[10px] text-slate-500">Meerut Hub</span>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+                  <Factory className="mb-1.5 h-4 w-4 text-brand" aria-hidden="true" />
+                  <span className="block font-semibold text-slate-200">Factory direct</span>
+                  <span className="text-[11px] text-slate-500">Made in Meerut</span>
                 </div>
-                <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/[0.06]">
-                  <Truck className="w-4 h-4 mx-auto text-red-400 mb-1" />
-                  <span className="text-slate-300 font-semibold block text-[10px] sm:text-[11px]">All-India Freight</span>
-                  <span className="text-[9px] sm:text-[10px] text-slate-500">Wooden Crate</span>
-                </div>
-                <div className="p-2 sm:p-3 rounded-xl bg-white/[0.02] border border-white/[0.06]">
-                  <ShieldCheck className="w-4 h-4 mx-auto text-red-400 mb-1" />
-                  <span className="text-slate-300 font-semibold block text-[10px] sm:text-[11px]">Warranty</span>
-                  <span className="text-[9px] sm:text-[10px] text-slate-500">Genuine Spares</span>
+                <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+                  <Truck className="mb-1.5 h-4 w-4 text-brand" aria-hidden="true" />
+                  <span className="block font-semibold text-slate-200">Pan-India delivery</span>
+                  <span className="text-[11px] text-slate-500">Freight quoted separately</span>
                 </div>
               </div>
             </div>
 
-            {/* Right: Specifications & Direct WhatsApp Order */}
-            <div className="md:col-span-6 flex flex-col justify-between space-y-4 sm:space-y-6">
-              <div>
-                <h2 id="product-modal-title" className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-                  {product.name}
-                </h2>
+            <div>
+              <h2
+                id="product-modal-title"
+                className="text-2xl font-extrabold leading-tight text-white sm:text-3xl"
+              >
+                {product.name}
+              </h2>
 
-                {/* Variations Selector (e.g. Weight Options) */}
-                {product.variations && product.variations.length > 0 && (
-                  <div className="mt-3.5 pb-3 border-b border-white/[0.08]">
-                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                      Select Weight:
-                    </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {product.variations.map((v) => {
-                        const isSelected = selectedVariation?.id === v.id;
-                        return (
-                          <button
-                            key={v.id}
-                            type="button"
-                            onClick={() => setSelectedVariation(v)}
-                            className={`px-3 py-2 rounded-xl text-left transition-all border ${
-                              isSelected
-                                ? 'bg-red-600/20 border-red-500 text-white shadow-[0_0_15px_rgba(229,32,44,0.3)] ring-1 ring-red-500'
-                                : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/[0.08] text-slate-300'
-                            }`}
-                          >
-                            <span className="block text-xs font-bold">{v.name}</span>
-                            <span className="block text-xs text-red-400 font-mono mt-0.5">₹{v.price.toLocaleString('en-IN')}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+              <p className="mt-2 text-sm leading-relaxed text-slate-400">{product.shortDescription}</p>
 
-                {/* Price Display */}
-                <div className="flex items-baseline gap-3 mt-2 sm:mt-3 pb-3 sm:pb-4 border-b border-white/[0.08]">
-                  <span className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-wide">
-                    {currentPrice === 0 ? 'FREE DOWNLOAD' : `₹${(currentPrice * quantity).toLocaleString('en-IN')}`}
+              {product.variations && product.variations.length > 0 && (
+                <div className="mt-5">
+                  <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Select option
                   </span>
-                  {currentOriginalPrice && (
-                    <span className="text-sm sm:text-base text-slate-400 line-through">
-                      ₹{(currentOriginalPrice * quantity).toLocaleString('en-IN')}
-                    </span>
-                  )}
-                  {quantity > 1 && (
-                    <span className="text-xs text-red-400 font-mono">
-                      (₹{currentPrice.toLocaleString('en-IN')} × {quantity})
-                    </span>
-                  )}
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {product.variations.map((variation) => {
+                      const isSelected = selectedVariation?.id === variation.id;
+                      return (
+                        <button
+                          key={variation.id}
+                          type="button"
+                          onClick={() => setSelectedVariation(variation)}
+                          className={`rounded-lg border px-3 py-2 text-left transition-colors ${
+                            isSelected
+                              ? 'border-brand bg-brand/10 text-white'
+                              : 'border-white/[0.08] bg-white/[0.03] text-slate-300 hover:bg-white/[0.06]'
+                          }`}
+                        >
+                          <span className="block text-xs font-semibold">{variation.name}</span>
+                          <span className="mt-0.5 block text-xs text-red-300">
+                            {formatINR(variation.price)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+              )}
 
-                {/* Quantity Selector */}
-                <div className="flex items-center gap-3 mt-3.5 sm:mt-4">
-                  <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Units:
+              <div className="mt-5 flex items-baseline gap-3 border-y border-white/[0.08] py-4">
+                <span className="text-3xl font-extrabold text-white">{formatINR(totalPrice)}</span>
+                {currentOriginalPrice && currentOriginalPrice > currentPrice && (
+                  <span className="text-sm text-slate-500 line-through">
+                    {formatINR(currentOriginalPrice * quantity)}
                   </span>
-                  <div className="flex items-center rounded-xl bg-white/[0.05] border border-white/[0.1] p-0.5">
-                    <button
-                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.1] min-h-[38px] min-w-[38px] flex items-center justify-center"
-                      aria-label="Decrease quantity"
-                    >
-                      <Minus className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="w-8 sm:w-10 text-center text-sm font-bold text-white font-mono">
-                      {quantity}
-                    </span>
-                    <button
-                      onClick={() => setQuantity(quantity + 1)}
-                      className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.1] min-h-[38px] min-w-[38px] flex items-center justify-center"
-                      aria-label="Increase quantity"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Primary WhatsApp Action & Multi-Quote */}
-                <div className="space-y-2.5 mt-4 pt-3 border-t border-white/[0.08]">
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#CB2522] via-[#CB2522] to-[#b01e1b] hover:from-[#d82d29] hover:to-[#CB2522] text-white font-bold text-sm sm:text-base shadow-[0_0_25px_rgba(203,37,34,0.4)] hover:shadow-[0_4px_30px_rgba(203,37,34,0.6)] transition-all transform active:scale-95 text-center min-h-[48px]"
-                  >
-                    <MessageCircle className="w-5 h-5 fill-white shrink-0" />
-                    <span>Order / Inquire on WhatsApp</span>
-                  </a>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      onClick={() => {
-                        onAddToInquiry(product, quantity, selectedVariation || undefined);
-                      }}
-                      className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition-all min-h-[44px] ${
-                        isInInquiry
-                          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                          : 'bg-white/[0.05] hover:bg-white/[0.09] text-slate-200 border-white/[0.1]'
-                      }`}
-                    >
-                      {isInInquiry ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                      <span>{isInInquiry ? 'In Quote List' : 'Add to Multi Quote'}</span>
-                    </button>
-
-                    <a
-                      href="tel:+918791864565"
-                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] text-slate-300 hover:text-white border border-white/[0.08] text-xs font-semibold transition-all min-h-[44px]"
-                    >
-                      <PhoneCall className="w-4 h-4 text-red-400 shrink-0" />
-                      <span>Call Factory</span>
-                    </a>
-                  </div>
-                </div>
-
-                {product.description && (
-                  <div className="mt-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.06]">
-                    <p className="text-slate-200 text-sm sm:text-base leading-relaxed whitespace-pre-line font-medium">
-                      {product.description}
-                    </p>
-                  </div>
                 )}
-
-                {/* Technical Specifications Table */}
-                {((product.specifications && product.specifications.length > 0) || product.dimensions || product.weight) && (
-                  <div className="mt-5 space-y-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-red-400" />
-                      Equipment Specifications
-                    </h4>
-                    <div className="rounded-xl overflow-hidden border border-white/[0.07] bg-white/[0.02] divide-y divide-white/[0.05] text-xs">
-                      {product.specifications?.map((spec, index) => (
-                        <div key={spec.label} className="flex justify-between px-3 py-2 sm:px-3.5 sm:py-2.5">
-                          <span className="text-slate-400 font-medium">{spec.label}</span>
-                          <span className="text-white font-semibold text-right max-w-[60%]">{spec.value}</span>
-                        </div>
-                      ))}
-                      {product.dimensions && (
-                        <div className="flex justify-between px-3 py-2 sm:px-3.5 sm:py-2.5">
-                          <span className="text-slate-400 font-medium">Dimensions</span>
-                          <span className="text-white font-semibold">{product.dimensions}</span>
-                        </div>
-                      )}
-                      {product.weight && (
-                        <div className="flex justify-between px-3 py-2 sm:px-3.5 sm:py-2.5">
-                          <span className="text-slate-400 font-medium">Net Weight</span>
-                          <span className="text-white font-semibold">{product.weight}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                {quantity > 1 && (
+                  <span className="text-xs text-slate-400">
+                    {formatINR(currentPrice)} × {quantity}
+                  </span>
                 )}
               </div>
+
+              <div className="mt-4 flex items-center gap-3">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Quantity
+                </span>
+                <div className="flex items-center rounded-lg border border-white/[0.1] bg-white/[0.04] p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                    className="flex h-9 w-9 items-center justify-center rounded-md text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="w-9 text-center text-sm font-semibold text-white">{quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((value) => value + 1)}
+                    className="flex h-9 w-9 items-center justify-center rounded-md text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-2">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary w-full"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Order or enquire on WhatsApp
+                </a>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onAddToInquiry(product, quantity, selectedVariation ?? undefined)}
+                    className={`btn h-11 border text-xs ${
+                      isInInquiry
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                        : 'border-white/[0.1] bg-white/[0.04] text-slate-200 hover:bg-white/[0.08]'
+                    }`}
+                  >
+                    {isInInquiry ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                    {isInInquiry ? 'In quote list' : 'Add to quote'}
+                  </button>
+                  <a
+                    href="tel:+918791864565"
+                    className="btn btn-secondary h-11 text-xs"
+                    aria-label={`Call Grace Sport on ${DISPLAY_PHONE}`}
+                  >
+                    <PhoneCall className="h-4 w-4" />
+                    Call us
+                  </a>
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Highlights
+                </h3>
+                <ul className="space-y-2 rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
+                  {product.description
+                    .split('\n')
+                    .map((line) => line.trim())
+                    .filter(Boolean)
+                    .map((line) => (
+                      <li key={line} className="flex gap-2 text-sm leading-snug text-slate-300">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+
+              {(product.specifications.length > 0 || product.dimensions || product.weight) && (
+                <div className="mt-4">
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Specifications
+                  </h3>
+                  <dl className="divide-y divide-white/[0.06] overflow-hidden rounded-lg border border-white/[0.07] text-xs">
+                    {product.specifications.map((spec) => (
+                      <div key={spec.label} className="flex justify-between gap-4 px-3 py-2.5">
+                        <dt className="text-slate-400">{spec.label}</dt>
+                        <dd className="text-right font-semibold text-white">{spec.value}</dd>
+                      </div>
+                    ))}
+                    {product.dimensions && (
+                      <div className="flex justify-between gap-4 px-3 py-2.5">
+                        <dt className="text-slate-400">Dimensions</dt>
+                        <dd className="text-right font-semibold text-white">{product.dimensions}</dd>
+                      </div>
+                    )}
+                    {product.weight && (
+                      <div className="flex justify-between gap-4 px-3 py-2.5">
+                        <dt className="text-slate-400">Weight</dt>
+                        <dd className="text-right font-semibold text-white">{product.weight}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
     </div>
   );
-};
+}
