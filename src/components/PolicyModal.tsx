@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Glass } from 'glisse';
 import { FileText, Lock, RotateCcw, X } from 'lucide-react';
 import { useBodyScrollLock, useEscapeKey, useFocusTrap } from '../lib/useDialog';
 import { FACTORY_ADDRESS, OFFICIAL_EMAIL } from '../lib/site';
@@ -28,22 +29,23 @@ export function PolicyModal({ policy, onClose }: PolicyModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 sm:items-center sm:p-4"
+      className="dialog-backdrop fixed inset-0 z-50 flex items-end justify-center p-2 sm:items-center sm:p-4"
       onClick={onClose}
       role="presentation"
     >
-      <div
+      <Glass
         ref={dialogRef}
+        variant="regular"
         tabIndex={-1}
-        className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-white/[0.1] bg-surface shadow-2xl sm:rounded-2xl animate-fade-in"
+        className="modal-glass flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden animate-fade-in"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="policy-title"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-4 py-4 sm:px-6">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] bg-white/[0.025] px-4 py-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand">
+            <span className="glass-inset flex h-10 w-10 items-center justify-center rounded-full text-brand">
               {policy === 'privacy' && <Lock className="h-5 w-5" aria-hidden="true" />}
               {policy === 'refund' && <RotateCcw className="h-5 w-5" aria-hidden="true" />}
               {policy === 'terms' && <FileText className="h-5 w-5" aria-hidden="true" />}
@@ -58,15 +60,15 @@ export function PolicyModal({ policy, onClose }: PolicyModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-white/[0.06] hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/[0.07] hover:text-white"
             data-autofocus
-              aria-label="Close policy"
+            aria-label="Close policy"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="space-y-4 overflow-y-auto overscroll-contain p-4 text-sm leading-relaxed text-slate-300 sm:p-6">
+        <div className="modal-scroll space-y-4 overflow-y-auto overscroll-contain p-4 text-sm leading-relaxed text-slate-300 sm:p-6">
           {policy === 'terms' && (
             <>
               <h3 className="font-semibold text-white">1. Acceptance of terms</h3>
@@ -128,12 +130,12 @@ export function PolicyModal({ policy, onClose }: PolicyModalProps) {
           )}
         </div>
 
-        <div className="flex shrink-0 justify-end border-t border-white/[0.08] p-4">
+        <div className="flex shrink-0 justify-end border-t border-white/[0.08] bg-white/[0.02] p-4 backdrop-blur-md">
           <button type="button" onClick={onClose} className="btn btn-secondary">
             Close
           </button>
         </div>
-      </div>
+      </Glass>
     </div>
   );
 }

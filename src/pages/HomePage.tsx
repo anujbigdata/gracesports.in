@@ -37,7 +37,7 @@ export function HomePage({
               <h2 className="mt-4 text-3xl font-extrabold text-white sm:text-4xl">
                 Equipment for every part of the game
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-slate-400">
+              <p className="mt-3 text-base leading-relaxed text-slate-300">
                 Tables, balls, court equipment and training accessories — all supplied directly from
                 our Meerut factory.
               </p>
@@ -61,9 +61,9 @@ export function HomePage({
                   onSelectCategory(category.id);
                   onNavigate('catalogue');
                 }}
-                className="surface group overflow-hidden text-left transition-colors hover:border-white/20"
+                className="surface product-card group overflow-hidden text-left"
               >
-                <span className="block aspect-square overflow-hidden bg-black/20 p-3">
+                <span className="block aspect-square overflow-hidden bg-[radial-gradient(circle_at_50%_38%,rgba(255,255,255,0.075),transparent_65%)] p-3">
                   <img
                     src={category.image}
                     alt=""
@@ -74,11 +74,11 @@ export function HomePage({
                     className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.03]"
                   />
                 </span>
-                <span className="block border-t border-white/[0.06] p-3">
+                <span className="block border-t border-white/[0.07] p-3">
                   <span className="block text-sm font-semibold text-white transition-colors group-hover:text-red-300">
                     {category.name}
                   </span>
-                  <span className="mt-1 hidden truncate text-[11px] text-slate-500 sm:block">
+                  <span className="mt-1 hidden truncate text-[11px] text-slate-400 sm:block">
                     {category.description}
                   </span>
                 </span>
@@ -100,7 +100,7 @@ export function HomePage({
             <button
               type="button"
               onClick={() => onNavigate('catalogue')}
-              className="btn btn-quiet self-start text-brand hover:text-red-300 sm:self-auto"
+              className="btn btn-quiet self-start text-red-300 hover:bg-white/[0.06] hover:text-red-200 sm:self-auto"
             >
               See the full catalogue
               <ArrowRight className="h-4 w-4" />

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Glass, Input } from 'glisse';
 import {
   ChevronRight,
   ClipboardList,
@@ -66,7 +67,7 @@ function SearchResults({ products, query, onPick, onViewAll }: SearchResultsProp
             <button
               type="button"
               onClick={() => onPick(product)}
-              className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-white/[0.06]"
+              className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-white/[0.07]"
             >
               <img
                 src={product.image}
@@ -74,7 +75,7 @@ function SearchResults({ products, query, onPick, onViewAll }: SearchResultsProp
                 width={48}
                 height={48}
                 loading="lazy"
-                className="h-12 w-12 shrink-0 rounded-md border border-white/10 bg-black/30 object-contain p-1"
+                className="h-12 w-12 shrink-0 rounded-lg border border-white/10 bg-black/30 object-contain p-1"
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-white">
@@ -84,7 +85,7 @@ function SearchResults({ products, query, onPick, onViewAll }: SearchResultsProp
                   {formatINR(product.price)} · {product.category}
                 </span>
               </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
             </button>
           </li>
         ))}
@@ -92,7 +93,7 @@ function SearchResults({ products, query, onPick, onViewAll }: SearchResultsProp
       <button
         type="button"
         onClick={onViewAll}
-        className="w-full border-t border-white/[0.08] px-4 py-3 text-left text-sm font-semibold text-brand hover:bg-white/[0.04]"
+        className="w-full border-t border-white/[0.08] px-4 py-3 text-left text-sm font-semibold text-red-300 hover:bg-white/[0.04] hover:text-red-200"
       >
         View all {products.length} results
       </button>
@@ -187,62 +188,185 @@ export function Header({
   const whatsappUrl = createGeneralWhatsAppUrl();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-ink">
-      <div className="hidden border-b border-white/[0.06] md:block">
-        <div className="container-page flex h-9 items-center justify-between text-xs text-slate-400">
-          <p>Factory-direct table tennis equipment · Meerut, India</p>
-          <div className="flex items-center gap-5">
-            <a href={`mailto:${OFFICIAL_EMAIL}`} className="flex items-center gap-1.5 hover:text-white">
-              <Mail className="h-3.5 w-3.5" />
-              {OFFICIAL_EMAIL}
-            </a>
-            <a href="tel:+918791864565" className="flex items-center gap-1.5 hover:text-white">
-              <Phone className="h-3.5 w-3.5" />
-              {DISPLAY_PHONE}
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div className="container-page flex h-16 items-center justify-between gap-3 sm:h-[4.5rem]">
-        <a
-          href={pathForTab('home')}
-          onClick={(event) => {
-            event.preventDefault();
-            go('home');
-          }}
-          className="shrink-0 rounded-md"
-          aria-label="Grace Sport home"
+    <header className="site-header sticky top-0 z-50 px-3 pb-2 pt-2 sm:px-4 sm:pb-3 sm:pt-3">
+      <div className="container-page relative">
+        <Glass
+          variant="regular"
+          data-glisse-refraction="off"
+          className="site-header-glass rounded-2xl"
         >
-          <BrandLogo showSubtitle />
-        </a>
+          <div className="hidden border-b border-white/[0.07] md:block">
+            <div className="flex h-9 items-center justify-between px-4 text-[11px] text-slate-400 sm:px-5">
+              <p className="tracking-wide">
+                <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-brand align-middle" />
+                Factory-direct table tennis equipment · Meerut, India
+              </p>
+              <div className="flex items-center gap-5">
+                <a
+                  href={`mailto:${OFFICIAL_EMAIL}`}
+                  className="flex items-center gap-1.5 transition-colors hover:text-white"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  {OFFICIAL_EMAIL}
+                </a>
+                <a
+                  href="tel:+918791864565"
+                  className="flex items-center gap-1.5 transition-colors hover:text-white"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  {DISPLAY_PHONE}
+                </a>
+              </div>
+            </div>
+          </div>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <a
-                key={item.id}
-                href={pathForTab(item.id)}
-                onClick={(event) => {
-                  event.preventDefault();
-                  go(item.id);
+          <div className="flex h-16 items-center justify-between gap-3 px-3 sm:h-[4.5rem] sm:px-5">
+            <a
+              href={pathForTab('home')}
+              onClick={(event) => {
+                event.preventDefault();
+                go('home');
+              }}
+              className="shrink-0 rounded-xl"
+              aria-label="Grace Sport home"
+            >
+              <BrandLogo showSubtitle />
+            </a>
+
+            <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={pathForTab(item.id)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      go(item.id);
+                    }}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+                      isActive
+                        ? 'bg-white/[0.1] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+                        : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+            </nav>
+
+            <div className="flex items-center gap-2">
+              <div ref={searchRef} className="relative hidden lg:block">
+                <form
+                  role="search"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    viewAllResults();
+                  }}
+                >
+                  <Input
+                    ref={desktopInputRef}
+                    type="search"
+                    value={searchQuery}
+                    onValueChange={(value) => {
+                      setSearchQuery(value);
+                      setDesktopSearchOpen(true);
+                    }}
+                    onFocus={() => setDesktopSearchOpen(true)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') {
+                        setDesktopSearchOpen(false);
+                        desktopInputRef.current?.blur();
+                      }
+                    }}
+                    icon={<Search className="h-4 w-4" />}
+                    trailing={
+                      searchQuery ? undefined : (
+                        <kbd className="rounded-md border border-white/10 bg-white/[0.05] px-1.5 py-0.5 font-sans text-[10px] text-slate-400">
+                          /
+                        </kbd>
+                      )
+                    }
+                    placeholder="Search products"
+                    aria-label="Search products"
+                    className="site-search"
+                  />
+                </form>
+
+                {desktopSearchOpen && (
+                  <div className="site-menu-panel absolute right-0 top-full z-50 mt-3 w-96 overflow-hidden animate-fade-in">
+                    <SearchResults
+                      products={matchingProducts}
+                      query={searchQuery}
+                      onPick={openResult}
+                      onViewAll={viewAllResults}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileSearchOpen((open) => !open);
+                  setMenuOpen(false);
                 }}
-                aria-current={isActive ? 'page' : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                  isActive
-                    ? 'bg-white/[0.07] text-white'
-                    : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
-                }`}
+                className="btn btn-quiet h-11 w-11 p-0 lg:hidden"
+                aria-label="Search products"
+                aria-expanded={mobileSearchOpen}
               >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
+                <Search className="h-5 w-5" />
+              </button>
 
-        <div className="flex items-center gap-2">
-          <div ref={searchRef} className="relative hidden lg:block">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary hidden h-11 px-4 sm:inline-flex"
+                aria-label="Chat with Grace Sport on WhatsApp"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span className="hidden sm:inline lg:hidden xl:inline">WhatsApp</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={onOpenInquiry}
+                className="btn btn-secondary relative h-11 w-11 p-0 sm:w-auto sm:px-3"
+                aria-label={`Open quotation list, ${inquiryCount} ${inquiryCount === 1 ? 'item' : 'items'}`}
+              >
+                <ClipboardList className="h-4 w-4" />
+                <span className="hidden sm:inline">Quote</span>
+                {inquiryCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] sm:static sm:ml-1"
+                  >
+                    {inquiryCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen((open) => !open);
+                  setMobileSearchOpen(false);
+                }}
+                className="btn btn-quiet h-11 w-11 p-0 lg:hidden"
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={menuOpen}
+              >
+                {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+            </div>
+          </div>
+        </Glass>
+
+        {mobileSearchOpen && (
+          <div className="site-menu-panel absolute inset-x-0 top-full z-50 mt-2 p-3 animate-fade-in lg:hidden">
             <form
               role="search"
               onSubmit={(event) => {
@@ -250,33 +374,36 @@ export function Header({
                 viewAllResults();
               }}
             >
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-              <input
-                ref={desktopInputRef}
+              <Input
+                ref={mobileInputRef}
                 type="search"
                 value={searchQuery}
-                onChange={(event) => {
-                  setSearchQuery(event.target.value);
-                  setDesktopSearchOpen(true);
-                }}
-                onFocus={() => setDesktopSearchOpen(true)}
+                onValueChange={setSearchQuery}
                 onKeyDown={(event) => {
                   if (event.key === 'Escape') {
-                    setDesktopSearchOpen(false);
-                    desktopInputRef.current?.blur();
+                    setMobileSearchOpen(false);
+                    mobileInputRef.current?.blur();
                   }
                 }}
-                placeholder="Search products"
+                icon={<Search className="h-4 w-4" />}
+                trailing={
+                  <button
+                    type="button"
+                    onClick={() => setMobileSearchOpen(false)}
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-white"
+                    aria-label="Close search"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                }
+                clearable={false}
+                placeholder="Search tables, balls, accessories…"
                 aria-label="Search products"
-                className="field h-10 w-56 pl-9 pr-12 xl:w-64"
+                className="site-search"
               />
-              <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-sans text-[10px] text-slate-500 xl:block">
-                /
-              </kbd>
             </form>
-
-            {desktopSearchOpen && (
-              <div className="absolute right-0 top-full mt-2 w-96 overflow-hidden rounded-xl border border-white/[0.1] bg-surface shadow-2xl animate-fade-in">
+            {searchQuery.trim() && (
+              <div className="mt-2 overflow-hidden rounded-2xl border border-white/[0.08] bg-black/25">
                 <SearchResults
                   products={matchingProducts}
                   query={searchQuery}
@@ -286,145 +413,53 @@ export function Header({
               </div>
             )}
           </div>
+        )}
 
-          <button
-            type="button"
-            onClick={() => {
-              setMobileSearchOpen((open) => !open);
-              setMenuOpen(false);
-            }}
-            className="btn btn-quiet h-11 w-11 p-0 lg:hidden"
-            aria-label="Search products"
-            aria-expanded={mobileSearchOpen}
-          >
-            <Search className="h-5 w-5" />
-          </button>
+        {menuOpen && (
+          <div className="site-menu-panel absolute inset-x-0 top-full z-50 mt-2 overflow-hidden animate-fade-in lg:hidden">
+            <nav className="flex flex-col gap-1 p-3" aria-label="Mobile navigation">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={pathForTab(item.id)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      go(item.id);
+                    }}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold transition-colors ${
+                      isActive
+                        ? 'bg-white/[0.1] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+                        : 'text-slate-300 hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    {item.label}
+                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                  </a>
+                );
+              })}
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary hidden h-11 px-4 sm:inline-flex"
-            aria-label="Chat with Grace Sport on WhatsApp"
-          >
-            <MessageCircle className="h-4 w-4" />
-            <span className="hidden xl:inline">WhatsApp</span>
-          </a>
-
-          <button
-            type="button"
-            onClick={onOpenInquiry}
-            className="btn btn-secondary relative h-11 px-3"
-            aria-label={`Open quotation list, ${inquiryCount} items`}
-          >
-            <ClipboardList className="h-4 w-4" />
-            <span className="hidden sm:inline">Quote</span>
-            {inquiryCount > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">
-                {inquiryCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setMenuOpen((open) => !open);
-              setMobileSearchOpen(false);
-            }}
-            className="btn btn-quiet h-11 w-11 p-0 lg:hidden"
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
-
-      {mobileSearchOpen && (
-        <div className="absolute inset-x-0 top-full border-b border-white/[0.08] bg-ink p-3 shadow-xl lg:hidden">
-          <form
-            role="search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              viewAllResults();
-            }}
-            className="relative"
-          >
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input
-              ref={mobileInputRef}
-              type="search"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search tables, balls, accessories…"
-              aria-label="Search products"
-              className="field h-11 pl-9 pr-10"
-            />
-            <button
-              type="button"
-              onClick={() => setMobileSearchOpen(false)}
-              className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-slate-400 hover:text-white"
-              aria-label="Close search"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </form>
-          {searchQuery.trim() && (
-            <div className="mt-2 overflow-hidden rounded-lg border border-white/[0.08] bg-surface">
-              <SearchResults
-                products={matchingProducts}
-                query={searchQuery}
-                onPick={openResult}
-                onViewAll={viewAllResults}
-              />
-            </div>
-          )}
-        </div>
-      )}
-
-      {menuOpen && (
-        <div className="absolute inset-x-0 top-full border-b border-white/[0.08] bg-ink shadow-xl lg:hidden">
-          <nav className="container-page flex flex-col gap-1 py-3" aria-label="Mobile navigation">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeTab === item.id;
-              return (
+              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/[0.08] pt-3">
                 <a
-                  key={item.id}
-                  href={pathForTab(item.id)}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    go(item.id);
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`flex items-center justify-between rounded-lg px-3 py-3 text-sm font-semibold ${
-                    isActive ? 'bg-white/[0.07] text-white' : 'text-slate-300 hover:bg-white/[0.05]'
-                  }`}
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary"
                 >
-                  {item.label}
-                  <ChevronRight className="h-4 w-4 text-slate-500" />
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp
                 </a>
-              );
-            })}
-
-            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/[0.08] pt-3">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary"
-              >
-                <MessageCircle className="h-4 w-4" />
-                WhatsApp
-              </a>
-              <a href="tel:+918791864565" className="btn btn-secondary">
-                <Phone className="h-4 w-4" />
-                Call us
-              </a>
-            </div>
-          </nav>
-        </div>
-      )}
+                <a href="tel:+918791864565" className="btn btn-secondary">
+                  <Phone className="h-4 w-4" />
+                  Call us
+                </a>
+              </div>
+            </nav>
+          </div>
+        )}
+      </div>
     </header>
   );
 }

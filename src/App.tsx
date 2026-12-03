@@ -32,12 +32,24 @@ const PolicyModal = lazy(() =>
   import('./components/PolicyModal').then((module) => ({ default: module.PolicyModal })),
 );
 
+function SiteBackdrop() {
+  return (
+    <div className="site-backdrop" aria-hidden="true">
+      <div className="backdrop-grid" />
+      <div className="backdrop-orb orb-brand" />
+      <div className="backdrop-orb orb-cyan" />
+      <div className="backdrop-orb orb-amber" />
+      <div className="backdrop-noise" />
+    </div>
+  );
+}
+
 function PageFallback() {
   return (
     <div className="container-page py-16 sm:py-24" aria-hidden="true">
-      <div className="h-3 w-28 animate-pulse rounded bg-white/[0.06]" />
-      <div className="mt-5 h-9 w-72 max-w-full animate-pulse rounded bg-white/[0.06]" />
-      <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded bg-white/[0.04]" />
+      <div className="h-3 w-28 animate-pulse rounded-full bg-white/[0.06]" />
+      <div className="mt-5 h-9 w-72 max-w-full animate-pulse rounded-full bg-white/[0.06]" />
+      <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded-full bg-white/[0.04]" />
       <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <div key={index} className="surface h-64 animate-pulse" />
@@ -174,7 +186,8 @@ export default function App() {
   const closePolicy = useCallback(() => setActivePolicy(null), []);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-ink">
+    <div className="relative flex min-h-dvh flex-col">
+      <SiteBackdrop />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"

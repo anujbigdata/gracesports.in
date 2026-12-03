@@ -26,7 +26,7 @@ export function ContactSection() {
           <h1 className="mt-4 text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
             Talk to Grace Sport
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-slate-400 sm:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
             Questions about a product, an academy setup or a bulk order? Our team in Meerut can help.
           </p>
         </div>
@@ -34,7 +34,7 @@ export function ContactSection() {
         <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8">
           <div className="space-y-3">
             <div className="surface flex items-start gap-4 p-4 sm:p-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+              <span className="glass-inset flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-brand">
                 <MapPin className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -53,7 +53,7 @@ export function ContactSection() {
             </div>
 
             <div className="surface flex items-start gap-4 p-4 sm:p-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+              <span className="glass-inset flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-brand">
                 <Phone className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -64,12 +64,12 @@ export function ContactSection() {
                 >
                   {DISPLAY_PHONE}
                 </a>
-                <p className="mt-1 text-xs text-slate-500">Mon–Sat, 9:00 AM – 8:00 PM IST</p>
+                <p className="mt-1 text-xs text-slate-400">Mon–Sat, 9:00 AM – 8:00 PM IST</p>
               </div>
             </div>
 
             <div className="surface flex items-start gap-4 p-4 sm:p-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+              <span className="glass-inset flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-brand">
                 <Mail className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -80,13 +80,13 @@ export function ContactSection() {
                 >
                   {OFFICIAL_EMAIL}
                 </a>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-400">
                   For institutional tenders and purchase orders
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-slate-400">
+            <div className="glass-inset flex items-center gap-3 p-4 text-xs text-slate-400">
               <Clock className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
               <span>
                 Working hours: <strong className="text-slate-200">9:00 AM – 8:00 PM IST</strong>{' '}
@@ -105,11 +105,11 @@ export function ContactSection() {
             </a>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-surface">
-            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] p-4 sm:p-5">
+          <div className="glass-panel overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] bg-white/[0.02] p-4 backdrop-blur-md sm:p-5">
               <div>
                 <h2 className="text-base font-bold text-white">Visit the factory</h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-400">
                   Table viewings and bulk academy pickups in Meerut.
                 </p>
               </div>
@@ -138,13 +138,13 @@ export function ContactSection() {
                 <button
                   type="button"
                   onClick={() => setMapLoaded(true)}
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.05),transparent_65%)] p-6 text-center transition-colors hover:bg-white/[0.03]"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.06),transparent_65%)] p-6 text-center transition-colors hover:bg-white/[0.03]"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-brand">
+                  <span className="glass-inset flex h-12 w-12 items-center justify-center rounded-full text-brand">
                     <MapPin className="h-6 w-6" aria-hidden="true" />
                   </span>
                   <span className="text-sm font-semibold text-white">Load interactive map</span>
-                  <span className="max-w-xs text-xs leading-relaxed text-slate-500">
+                  <span className="max-w-xs text-xs leading-relaxed text-slate-400">
                     The map is loaded only when you ask for it, to keep this page fast.
                   </span>
                 </button>

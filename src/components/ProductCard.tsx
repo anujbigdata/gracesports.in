@@ -17,11 +17,11 @@ export function ProductCard({
   isInInquiry = false,
 }: ProductCardProps) {
   return (
-    <article className="surface group flex h-full flex-col overflow-hidden transition-colors hover:border-white/20">
+    <article className="surface product-card group flex h-full flex-col overflow-hidden">
       <button
         type="button"
         onClick={() => onSelect(product)}
-        className="relative block aspect-[4/3] w-full overflow-hidden bg-black/20 p-4 text-left sm:p-5"
+        className="relative block aspect-[4/3] w-full overflow-hidden border-b border-white/[0.06] bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.075),transparent_65%)] p-4 text-left sm:p-5"
         aria-label={`View ${product.name}`}
       >
         <img
@@ -31,9 +31,9 @@ export function ProductCard({
           height={675}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.03]"
+          className="h-full w-full object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,0.35)] transition duration-300 group-hover:scale-[1.035]"
         />
-        <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-md border border-white/10 bg-black/60 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
+        <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-full border border-white/12 bg-black/55 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md">
           {product.badge ?? product.category}
         </span>
       </button>
@@ -54,13 +54,13 @@ export function ProductCard({
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <div>
-            <span className="block text-[10px] uppercase tracking-wide text-slate-500">Price</span>
+            <span className="block text-[10px] uppercase tracking-wide text-slate-400">Price</span>
             <span className="flex items-baseline gap-1.5">
               <span className="text-lg font-bold text-white sm:text-xl">
                 {productPriceLabel(product)}
               </span>
               {product.originalPrice && product.originalPrice > product.price && !product.variations && (
-                <span className="text-xs text-slate-500 line-through">
+                <span className="text-xs text-slate-400 line-through">
                   {formatINR(product.originalPrice)}
                 </span>
               )}
@@ -73,10 +73,10 @@ export function ProductCard({
               if (product.variations?.length) onSelect(product);
               else onAddToInquiry(product);
             }}
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors ${
               isInInquiry
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-                : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.09] hover:text-white'
+                ? 'border-emerald-400/35 bg-emerald-400/12 text-emerald-300'
+                : 'border-white/12 bg-white/[0.05] text-slate-300 hover:border-white/20 hover:bg-white/[0.1] hover:text-white'
             }`}
             aria-label={isInInquiry ? 'Already in quote list' : 'Add to quote list'}
             title={isInInquiry ? 'Already in quote list' : 'Add to quote list'}
@@ -98,7 +98,7 @@ export function ProductCard({
             href={createProductWhatsAppUrl(product)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand text-white transition-colors hover:bg-brand-dark"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-gradient-to-b from-red-500 to-red-700 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_10px_24px_-12px_rgba(225,29,46,0.8)] transition-all hover:brightness-110"
             aria-label={`Ask about ${product.name} on WhatsApp`}
             title="Ask on WhatsApp"
           >

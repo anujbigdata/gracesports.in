@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Glass } from 'glisse';
 import {
   Check,
   ChevronLeft,
@@ -77,20 +78,21 @@ export function ProductModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 sm:items-center sm:p-6"
+      className="dialog-backdrop fixed inset-0 z-50 flex items-end justify-center p-2 sm:items-center sm:p-6"
       onClick={onClose}
       role="presentation"
     >
-      <div
+      <Glass
         ref={dialogRef}
+        variant="regular"
         tabIndex={-1}
-        className="relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-white/[0.1] bg-surface shadow-2xl sm:rounded-2xl animate-fade-in"
+        className="modal-glass relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden animate-fade-in"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-modal-title"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-4 py-3 sm:px-6">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] bg-white/[0.025] px-4 py-3 backdrop-blur-md sm:px-6">
           <span className="truncate text-xs font-semibold uppercase tracking-wider text-slate-400">
             {product.category}
           </span>
@@ -99,7 +101,7 @@ export function ProductModal({
               <button
                 type="button"
                 onClick={onPrevProduct}
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/[0.07] hover:text-white"
                 aria-label="Previous product"
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -109,7 +111,7 @@ export function ProductModal({
               <button
                 type="button"
                 onClick={onNextProduct}
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/[0.07] hover:text-white"
                 aria-label="Next product"
               >
                 <ChevronRight className="h-5 w-5" />
@@ -118,7 +120,7 @@ export function ProductModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-white/[0.06] hover:text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/[0.07] hover:text-white"
               data-autofocus
               aria-label="Close product details"
             >
@@ -127,10 +129,10 @@ export function ProductModal({
           </div>
         </div>
 
-        <div className="overflow-y-auto overscroll-contain p-4 sm:p-6">
+        <div className="modal-scroll overflow-y-auto overscroll-contain p-4 sm:p-6">
           <div className="grid gap-6 md:grid-cols-2 md:gap-8">
             <div className="space-y-3">
-              <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-black/30 p-4 sm:p-6">
+              <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.075),transparent_65%)] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-6">
                 <img
                   src={currentImage}
                   alt={product.name}
@@ -148,8 +150,10 @@ export function ProductModal({
                       key={`${image}-${index}`}
                       type="button"
                       onClick={() => setActiveImage(image)}
-                      className={`flex h-14 w-16 shrink-0 items-center justify-center rounded-lg border bg-black/30 p-1 ${
-                        currentImage === image ? 'border-brand' : 'border-white/10 opacity-70'
+                      className={`flex h-14 w-16 shrink-0 items-center justify-center rounded-xl border bg-black/25 p-1 transition-all ${
+                        currentImage === image
+                          ? 'border-brand/80 ring-2 ring-brand/25'
+                          : 'border-white/10 opacity-65 hover:opacity-100'
                       }`}
                       aria-label={`View image ${index + 1}`}
                     >
@@ -167,15 +171,15 @@ export function ProductModal({
               )}
 
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="glass-inset p-3">
                   <Factory className="mb-1.5 h-4 w-4 text-brand" aria-hidden="true" />
                   <span className="block font-semibold text-slate-200">Factory direct</span>
-                  <span className="text-[11px] text-slate-500">Made in Meerut</span>
+                  <span className="text-[11px] text-slate-400">Made in Meerut</span>
                 </div>
-                <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="glass-inset p-3">
                   <Truck className="mb-1.5 h-4 w-4 text-brand" aria-hidden="true" />
                   <span className="block font-semibold text-slate-200">Pan-India delivery</span>
-                  <span className="text-[11px] text-slate-500">Freight quoted separately</span>
+                  <span className="text-[11px] text-slate-400">Freight quoted separately</span>
                 </div>
               </div>
             </div>
@@ -203,10 +207,10 @@ export function ProductModal({
                           key={variation.id}
                           type="button"
                           onClick={() => setSelectedVariation(variation)}
-                          className={`rounded-lg border px-3 py-2 text-left transition-colors ${
+                          className={`rounded-xl border px-3 py-2 text-left transition-colors ${
                             isSelected
-                              ? 'border-brand bg-brand/10 text-white'
-                              : 'border-white/[0.08] bg-white/[0.03] text-slate-300 hover:bg-white/[0.06]'
+                              ? 'border-brand/70 bg-brand/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                              : 'border-white/[0.08] bg-white/[0.03] text-slate-300 hover:border-white/15 hover:bg-white/[0.06]'
                           }`}
                         >
                           <span className="block text-xs font-semibold">{variation.name}</span>
@@ -220,10 +224,10 @@ export function ProductModal({
                 </div>
               )}
 
-              <div className="mt-5 flex items-baseline gap-3 border-y border-white/[0.08] py-4">
+              <div className="mt-5 flex items-baseline gap-3 border-y border-white/[0.1] py-4">
                 <span className="text-3xl font-extrabold text-white">{formatINR(totalPrice)}</span>
                 {currentOriginalPrice && currentOriginalPrice > currentPrice && (
-                  <span className="text-sm text-slate-500 line-through">
+                  <span className="text-sm text-slate-400 line-through">
                     {formatINR(currentOriginalPrice * quantity)}
                   </span>
                 )}
@@ -238,11 +242,11 @@ export function ProductModal({
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Quantity
                 </span>
-                <div className="flex items-center rounded-lg border border-white/[0.1] bg-white/[0.04] p-0.5">
+                <div className="glass-inset flex items-center rounded-full p-0.5">
                   <button
                     type="button"
                     onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                    className="flex h-9 w-9 items-center justify-center rounded-md text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-white"
                     aria-label="Decrease quantity"
                   >
                     <Minus className="h-4 w-4" />
@@ -251,7 +255,7 @@ export function ProductModal({
                   <button
                     type="button"
                     onClick={() => setQuantity((value) => value + 1)}
-                    className="flex h-9 w-9 items-center justify-center rounded-md text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-white"
                     aria-label="Increase quantity"
                   >
                     <Plus className="h-4 w-4" />
@@ -273,10 +277,10 @@ export function ProductModal({
                   <button
                     type="button"
                     onClick={() => onAddToInquiry(product, quantity, selectedVariation ?? undefined)}
-                    className={`btn h-11 border text-xs ${
+                    className={`btn h-11 text-xs ${
                       isInInquiry
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                        : 'border-white/[0.1] bg-white/[0.04] text-slate-200 hover:bg-white/[0.08]'
+                        ? 'border-emerald-400/35 bg-emerald-400/10 text-emerald-300'
+                        : 'btn-secondary'
                     }`}
                   >
                     {isInInquiry ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
@@ -297,7 +301,7 @@ export function ProductModal({
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Highlights
                 </h3>
-                <ul className="space-y-2 rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
+                <ul className="glass-inset space-y-2 p-4">
                   {product.description
                     .split('\n')
                     .map((line) => line.trim())
@@ -316,7 +320,7 @@ export function ProductModal({
                   <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                     Specifications
                   </h3>
-                  <dl className="divide-y divide-white/[0.06] overflow-hidden rounded-lg border border-white/[0.07] text-xs">
+                  <dl className="glass-inset divide-y divide-white/[0.07] overflow-hidden text-xs">
                     {product.specifications.map((spec) => (
                       <div key={spec.label} className="flex justify-between gap-4 px-3 py-2.5">
                         <dt className="text-slate-400">{spec.label}</dt>
@@ -341,7 +345,7 @@ export function ProductModal({
             </div>
           </div>
         </div>
-      </div>
+      </Glass>
     </div>
   );
 }

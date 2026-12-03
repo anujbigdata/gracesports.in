@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button, Glass } from 'glisse';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { GALLERY_ITEMS } from '../data/gallery';
 import { useBodyScrollLock, useEscapeKey, useFocusTrap } from '../lib/useDialog';
@@ -50,11 +51,12 @@ export function GallerySection() {
             <h1 className="mt-4 text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
               Grace Sport in action
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-slate-400">
-              Tournament tables, academy installations, arena equipment and products from our factory.
+            <p className="mt-3 text-base leading-relaxed text-slate-300">
+              Tournament tables, academy installations, arena equipment and products from our
+              factory.
             </p>
           </div>
-          <p className="text-sm text-slate-500">{GALLERY_ITEMS.length} photos</p>
+          <p className="text-sm text-slate-400">{GALLERY_ITEMS.length} photos</p>
         </div>
 
         <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
@@ -63,21 +65,24 @@ export function GallerySection() {
               key={item.id}
               type="button"
               onClick={() => setActiveIndex(index)}
-              className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/[0.08] bg-surface"
+              className="gallery-card group relative aspect-[4/3] overflow-hidden p-1.5 text-left"
               aria-label={`Open photo: ${item.title}`}
             >
-              <img
-                src={item.thumbnail}
-                alt={item.title}
-                width={item.width ?? 720}
-                height={item.height ?? 540}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-              />
-              <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/30">
-                <span className="flex h-9 w-9 scale-90 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white opacity-0 transition-all group-hover:scale-100 group-hover:opacity-100">
-                  <Expand className="h-4 w-4" aria-hidden="true" />
+              <span className="relative block h-full w-full overflow-hidden rounded-[0.95rem] bg-black/25">
+                <img
+                  src={item.thumbnail}
+                  alt={item.title}
+                  width={item.width ?? 720}
+                  height={item.height ?? 540}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70 transition-opacity group-hover:opacity-100" />
+                <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
+                  <span className="flex h-10 w-10 scale-90 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white opacity-0 shadow-2xl backdrop-blur-md transition-all group-hover:scale-100 group-hover:opacity-100">
+                    <Expand className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 </span>
               </span>
             </button>
@@ -99,14 +104,15 @@ export function GallerySection() {
 
       {currentPhoto && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-lg sm:p-6"
           onClick={() => setActiveIndex(null)}
           role="presentation"
         >
-          <div
+          <Glass
             ref={lightboxRef}
+            variant="regular"
             tabIndex={-1}
-            className="relative flex w-full max-w-5xl flex-col"
+            className="lightbox-glass relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden p-3 animate-fade-in sm:p-4"
             onClick={(event) => event.stopPropagation()}
             onTouchStart={(event) => setTouchStart(event.touches[0].clientX)}
             onTouchEnd={(event) => {
@@ -120,48 +126,47 @@ export function GallerySection() {
             aria-modal="true"
             aria-label={currentPhoto.title}
           >
-            <div className="flex items-center justify-between px-1 pb-3 text-sm text-slate-300">
+            <div className="flex shrink-0 items-center justify-between px-1 pb-3 text-sm text-slate-300">
               <span>
                 {(activeIndex ?? 0) + 1} / {GALLERY_ITEMS.length}
               </span>
-              <button
-                type="button"
-                onClick={() => setActiveIndex(null)}
-                className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/[0.06] text-white hover:bg-white/[0.12]"
+              <Button
+                icon={<X className="h-5 w-5" />}
+                variant="glass"
+                className="glisse-icon-btn"
+                aria-label="Close photo"
                 data-autofocus
-              aria-label="Close photo"
-              >
-                <X className="h-5 w-5" />
-              </button>
+                onClick={() => setActiveIndex(null)}
+              />
             </div>
 
             <img
               src={currentPhoto.image}
               alt={currentPhoto.title}
-              className="max-h-[78dvh] w-full rounded-xl border border-white/10 bg-black object-contain"
+              className="max-h-[68dvh] min-h-0 w-full flex-1 rounded-2xl border border-white/10 bg-black object-contain"
             />
 
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <button
-                type="button"
+            <div className="mt-3 flex shrink-0 items-center justify-between gap-3">
+              <Button
+                icon={<ChevronLeft className="h-5 w-5" />}
+                variant="glass"
+                className="glisse-cta flex-1 sm:flex-none"
                 onClick={showPrevious}
-                className="btn btn-secondary h-11 flex-1 sm:flex-none sm:px-6"
                 aria-label="Previous photo"
               >
-                <ChevronLeft className="h-5 w-5" />
                 Previous
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="glass"
+                className="glisse-cta flex-1 sm:flex-none"
                 onClick={showNext}
-                className="btn btn-secondary h-11 flex-1 sm:flex-none sm:px-6"
                 aria-label="Next photo"
               >
                 Next
                 <ChevronRight className="h-5 w-5" />
-              </button>
+              </Button>
             </div>
-          </div>
+          </Glass>
         </div>
       )}
     </section>

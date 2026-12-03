@@ -31,7 +31,7 @@ export function AboutSection() {
           <h1 className="mt-4 text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
             Built in Meerut, played across India
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-slate-400 sm:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
             Grace Sport manufactures and supplies table tennis equipment for the players, coaches and
             academies that keep the sport growing.
           </p>
@@ -39,15 +39,17 @@ export function AboutSection() {
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-12">
           <figure>
-            <img
-              src="/images/about gs/Vardhan Mashi.webp"
-              alt="Vardhan Mashi, founder of Grace Sport, with Sharath Kamal"
-              width={760}
-              height={952}
-              loading="lazy"
-              decoding="async"
-              className="aspect-[4/5] w-full rounded-2xl border border-white/10 object-cover"
-            />
+            <div className="glass-panel p-2">
+              <img
+                src="/images/about gs/Vardhan Mashi.webp"
+                alt="Vardhan Mashi, founder of Grace Sport, with Sharath Kamal"
+                width={760}
+                height={952}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/5] w-full rounded-[1.35rem] object-cover"
+              />
+            </div>
             <figcaption className="mt-3 text-sm text-slate-400">
               Founder Vardhan Mashi with Indian table tennis champion Sharath Kamal at WTT Star
               Contender Chennai 2025.
@@ -71,7 +73,7 @@ export function AboutSection() {
               compromising on durability or finish.
             </p>
 
-            <blockquote className="mt-6 rounded-xl border border-brand/25 bg-brand/[0.06] p-5">
+            <blockquote className="mt-6 overflow-hidden rounded-2xl border border-brand/25 bg-gradient-to-br from-brand/[0.14] via-brand/[0.05] to-white/[0.02] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl">
               <Quote className="h-5 w-5 text-brand/70" aria-hidden="true" />
               <p className="mt-2 text-base italic leading-relaxed text-slate-200">
                 “If you plan for a year, sow rice. If you plan for a decade, plant trees. If you plan
@@ -99,7 +101,7 @@ export function AboutSection() {
         <div className="mt-12 grid gap-4 sm:grid-cols-3">
           {VALUES.map((value) => (
             <div key={value.title} className="surface p-5 sm:p-6">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand">
+              <span className="glass-inset flex h-10 w-10 items-center justify-center rounded-full text-brand">
                 <value.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-lg font-bold text-white">{value.title}</h3>
@@ -109,15 +111,17 @@ export function AboutSection() {
         </div>
 
         <div className="mt-12 grid gap-8 border-t border-white/[0.08] pt-10 lg:grid-cols-2 lg:items-center lg:gap-12">
-          <img
-            src="/images/about gs/vd-1.webp"
-            alt="Grace Sport team at the 36th Chandigarh State Table Tennis Championships 2025"
-            width={1000}
-            height={561}
-            loading="lazy"
-            decoding="async"
-            className="aspect-video w-full rounded-2xl border border-white/10 object-cover"
-          />
+          <div className="glass-panel p-2">
+            <img
+              src="/images/about gs/vd-1.webp"
+              alt="Grace Sport team at the 36th Chandigarh State Table Tennis Championships 2025"
+              width={1000}
+              height={561}
+              loading="lazy"
+              decoding="async"
+              className="aspect-video w-full rounded-[1.35rem] object-cover"
+            />
+          </div>
           <div>
             <p className="eyebrow">Our vision</p>
             <h2 className="mt-4 text-3xl font-extrabold text-white sm:text-4xl">
